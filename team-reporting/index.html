@@ -1,0 +1,313 @@
+<title>Understanding Team Reporting</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<script>try{if(window.parent!==window)document.documentElement.classList.add("emb")}catch(e){document.documentElement.classList.add("emb")}</script>
+<style>
+/* Layout: the real KOS screenshot fills a 2:1 screen. A camera pans and zooms to each area,
+   an amber spotlight and arrow follow the narration, and the Review window appears on top. */
+:root{
+  --bg:#EEF2F3; --surface:#FFFFFF; --fg:#1C2528; --muted:#5C6A70; --line:#D5DEE1;
+  --accent:#17766F; --accent-ink:#FFFFFF; --soft:#E1F0EE;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-head:"Space Grotesk","Inter",system-ui,sans-serif;
+  --screen:#DDEAE9;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12181A; --surface:#1B2326; --fg:#E7EEF0; --muted:#98A8AE; --line:#2B373B;
+    --accent:#4FC0B6; --accent-ink:#0B1B19; --soft:#1F3330; --screen:#27373A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12181A; --surface:#1B2326; --fg:#E7EEF0; --muted:#98A8AE; --line:#2B373B;
+  --accent:#4FC0B6; --accent-ink:#0B1B19; --soft:#1F3330; --screen:#27373A; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--font-head);font-size:1.35rem;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.top p{margin:0;color:var(--muted);font-size:.85rem}
+
+.box{position:relative;width:100%;aspect-ratio:2/1;border-radius:14px;overflow:hidden;background:var(--screen);
+  border:1px solid var(--line);box-shadow:0 10px 30px -14px rgba(20,40,45,.35)}
+.layer{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .95s cubic-bezier(.4,.1,.2,1),opacity .4s,filter .4s}
+.layer img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+#lMain{width:2182px;height:869px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+#lModal .mi{position:absolute;left:0;top:0;width:100%;height:100%;display:none}#lModal{width:2179px;height:685px;opacity:0;pointer-events:none;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 30px 80px rgba(0,0,0,.5)}
+.box[data-layer="modal"] #lModal{opacity:1}
+.box[data-layer="modal"] #lMain{filter:brightness(.55)}
+.noanim .layer,.noanim .ring,.noanim .tagl,.noanim .arrow{transition:none!important}
+
+.ring{position:absolute;z-index:6;border:3px solid #FFB547;border-radius:8px;box-shadow:0 0 0 9999px rgba(14,24,28,.4);pointer-events:none;opacity:0;
+  left:0;top:0;transition:left .95s cubic-bezier(.4,.1,.2,1),top .95s cubic-bezier(.4,.1,.2,1),width .95s cubic-bezier(.4,.1,.2,1),height .95s cubic-bezier(.4,.1,.2,1),opacity .3s}
+.ring.on{opacity:1;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{border-color:#FFD99A}}
+.tagl{position:absolute;z-index:8;background:#FFB547;color:#2A2113;font-weight:700;font-size:13px;padding:4px 11px;border-radius:8px;white-space:nowrap;
+  pointer-events:none;opacity:0;left:0;top:0;transition:left .95s cubic-bezier(.4,.1,.2,1),top .95s cubic-bezier(.4,.1,.2,1),opacity .3s}
+.tagl.on{opacity:1}
+.arrow{position:absolute;z-index:9;left:0;top:0;width:34px;height:34px;pointer-events:none;opacity:0;
+  transition:transform .95s cubic-bezier(.4,.1,.2,1),opacity .3s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.arrow.on{opacity:1}
+.ripple{position:absolute;z-index:8;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:3px solid #fff;opacity:0;pointer-events:none}
+.ripple.go{animation:rip .8s ease-out}
+@keyframes rip{from{opacity:.95;transform:scale(.4)}to{opacity:0;transform:scale(3.4)}}
+.veil{position:absolute;inset:0;z-index:20;background:radial-gradient(120% 90% at 85% 0%,#1B5A5E 0%,rgba(27,90,94,0) 55%),linear-gradient(160deg,#0F2F33 0%,#0E2427 55%,#101A1C 100%);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0;text-align:left;color:#fff;padding:clamp(18px,6%,56px)}
+.veil[hidden]{display:none!important}
+.veil .ve{font:700 clamp(.62rem,1.3vw,.8rem)/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#7FD3CB;margin:0 0 clamp(6px,1.4vw,14px)}
+.veil h2{font-family:var(--font-head);margin:0;font-size:clamp(1.5rem,5.6vw,3.3rem);line-height:1.08;max-width:14em;text-wrap:balance}
+.veil p{margin:clamp(6px,1.2vw,12px) 0 0;font-size:clamp(.78rem,1.9vw,1.1rem);opacity:.9;max-width:30em}
+.veil .vrow{display:flex;align-items:center;gap:clamp(10px,2vw,18px);margin-top:clamp(14px,3vw,28px);flex-wrap:wrap}
+.veil .vs{font-size:clamp(.72rem,1.5vw,.9rem);opacity:.8}
+.veil .vs[hidden]{display:none}
+.go-btn{box-shadow:0 6px 18px -6px rgba(255,181,71,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+.box.vplay{cursor:pointer}
+.pflash{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(16,26,28,.62);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;z-index:15}
+.pflash.on{animation:pfl .6s ease-out}
+@keyframes pfl{0%{opacity:.95;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
+.go-btn{border:0;border-radius:999px;padding:12px 28px;font:600 1rem var(--font-body);background:#FFB547;color:#2A2113;cursor:pointer}
+
+.cap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;min-height:96px;display:flex;flex-direction:column;gap:4px}
+.cap small{color:var(--accent);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.72rem}
+.cap p{margin:0;font-size:clamp(1rem,2.3vw,1.3rem);line-height:1.4;text-wrap:pretty;max-width:62ch}
+.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button,.ctl select{font:500 .85rem var(--font-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+.ctl button:hover{border-color:var(--accent)}
+.ctl .play{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;min-width:104px}
+.ctl .sp2{flex:1}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chap{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.chap button{width:100%;text-align:left;font:500 .82rem var(--font-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.chap button span{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.75rem}
+.chap button.cur{border-color:var(--accent);background:var(--soft)}
+.chap button.done span{color:var(--accent)}
+.hint{color:var(--muted);font-size:.8rem;margin:0}
+@media (prefers-reduced-motion: reduce){.layer,.ring,.tagl,.arrow{transition-duration:.01s}.ring.on{animation:none}}
+
+.stagebar{background:#2b3a3d;border-radius:14px;padding:12px 12px}
+.glass{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:44px;padding:10px 18px;flex-wrap:wrap}
+.b3{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(#2fa3a3,#157a7a);color:#fff;box-shadow:0 3px 0 #0d5656,0 6px 10px rgba(0,0,0,.35);display:inline-flex;align-items:center;justify-content:center;transition:transform .1s,box-shadow .1s;padding:0;flex:none}
+.b3:hover{filter:brightness(1.1)}
+.b3:active{transform:translateY(3px);box-shadow:0 0 0 #0d5656,0 2px 4px rgba(0,0,0,.35)}
+.b3.big{width:56px;height:56px;box-shadow:0 3px 0 #0d5656,0 0 18px rgba(47,163,163,.7)}
+.b3.big:active{box-shadow:0 0 0 #0d5656,0 0 10px rgba(47,163,163,.7)}
+.b3.sm{width:36px;height:36px}
+.gbar{flex:1;min-width:90px;height:10px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden;cursor:pointer;touch-action:none;position:relative}.gbar:hover{background:rgba(255,255,255,.32)}
+.gbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fa3a3,#7fe0d6);pointer-events:none}
+.gmini{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#e6f6f5;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+.gmini:hover{background:rgba(255,255,255,.24)}
+.gsel{font:500 .8rem var(--font-body);color:#e6f6f5;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:7px 10px;cursor:pointer}
+.gsel option{color:#222}
+.glass button:focus-visible,.glass select:focus-visible{outline:2px solid #7fe0d6;outline-offset:2px}
+
+/* compact when shown inside KOS */
+html.emb .top{display:none}
+html.emb body{padding-block:6px 10px}
+html.emb .wrap{gap:8px}
+.vlogo{position:absolute;left:clamp(18px,6%,56px);top:clamp(16px,5%,44px);width:clamp(120px,24%,230px);height:auto;opacity:.95}
+.blogo{position:absolute;right:10px;bottom:10px;opacity:.9;width:clamp(78px,13%,120px);height:auto;z-index:12;pointer-events:none;background:rgba(255,255,255,.82);padding:4px 7px;border-radius:7px;box-shadow:0 2px 8px -3px rgba(0,0,0,.3)}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <h1>Understanding Team Reporting</h1>
+    <p>About 5 minutes. Just watch and listen. The screens are real KOS screens with sample data.</p>
+  </div>
+
+  <div class="box" id="box" data-layer="main">
+    <div class="layer" id="lMain"><img src="img/main.png" alt="KOS Team reporting" width="2182" height="869"></div>
+    <div class="layer" id="lModal"><img class="mi" data-k="ranking" src="img/ranking.png" alt="KOS reporting screen"><img class="mi" data-k="prod" src="img/prod.png" alt="KOS reporting screen"><img class="mi" data-k="closed" src="img/closed.png" alt="KOS reporting screen"><img class="mi" data-k="ucm" src="img/ucm.png" alt="KOS reporting screen"><img class="mi" data-k="tipvol" src="img/tipvol.png" alt="KOS reporting screen"><img class="mi" data-k="tipunits" src="img/tipunits.png" alt="KOS reporting screen"></div>
+    <div class="ring" id="ring"></div><div class="tagl" id="tagl"></div><div class="ripple" id="ripple"></div>
+    <svg class="arrow" id="arrow" viewBox="0 0 34 34"><path d="M5 3l0 22 6-5.5 4 9 4-1.8-4-8.6 8.2-.4z" fill="#fff" stroke="#1B2A30" stroke-width="2" stroke-linejoin="round"/></svg>
+    <img class="blogo" src="img/key-logo.png" alt="KEY Real Estate" width="120" height="17"><div class="veil" id="veil"><img class="vlogo" src="img/key-logo-white.png" alt="KEY Real Estate" width="220" height="31"><div class="ve">KOS Training</div><h2 id="veilH">Understanding Team Reporting</h2><p id="veilP">Read the Team Reporting numbers. About 4 minutes.</p><div class="vrow"><button class="go-btn" id="veilGo">Start</button><span class="vs" id="veilS">Turn your sound on first</span></div></div>
+  </div>
+
+  <div class="cap" aria-live="polite"><small id="capStep">Step 1</small><p id="capText">Press Start to begin.</p></div>
+  <div class="stagebar"><div class="glass"><button id="bBack" class="b3 sm" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="bPlay" class="b3 big play" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button><button id="bNext" class="b3 sm" aria-label="Next" title="Next"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button><div class="gbar" id="gbar" role="slider" aria-label="Position in this part. Click to jump back or forward a few seconds." title="Click to jump within this part"><i id="bar"></i></div><button id="bRestart" class="gmini" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8z"/></svg></button><button id="bMute" class="gmini" aria-pressed="false" aria-label="Voice" title="Voice on"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 9v6h4l5 4V5L8 9z"/></svg></button><select id="selSpeed" class="gsel" aria-label="Speed"><option value="0.9">Slower</option><option value="1" selected>Normal speed</option><option value="1.15">Faster</option></select></div></div>
+  <p class="hint">Tip: space bar plays or pauses. Left and right arrow keys move between steps. Use the step buttons below to replay any part.</p>
+  <ul class="chap" id="chap"></ul>
+</div>
+
+<script>
+const DATA = {"steps": [{"title": "The Team page", "segs": [{"s": "This is Reporting, on the Team tab. It shows how the team is doing this year.", "t": ["title"], "tag": "Reporting, Team"}, {"s": "These tabs along the top are the other Reporting pages: Deals, Agents, Clients, VA Dashboard, Source, P&L, Onboarding and Training, and Company Roster. We are on Team.", "t": ["tabs"], "tag": "Reporting pages"}, {"s": "Year picks the year. State switches between All, RI, and CT. Refresh reloads the numbers.", "t": ["filters"], "tag": "Year, State, Refresh"}, {"s": "This note says the numbers are for team deals only. Under Contract is always current, and Sold follows the year you picked. Show Agent deals are not counted in Reporting.", "t": ["note"], "tag": "Team deals only"}]}, {"title": "Team Under Contract", "segs": [{"s": "On the left is Team Under Contract. It shows the deals that are under contract right now.", "t": ["ucHead"], "tag": "Team Under Contract"}, {"s": "Units is the number of sides, and Volume is the sales price times the sides. Click a card, and KOS lists the deals behind the number.", "t": ["ucCards"], "tag": "Units and Volume"}, {"s": "At the top of the list, it says how many deals, how many sides, and how much volume.", "m": "ucm", "t": ["sum"], "tag": "Deals, sides, volume", "layer": "modal"}, {"s": "Each row shows the property, the agent, the side, the price, the sides, the volume, the closing date, and the stage.", "m": "ucm", "t": ["head"], "tag": "Columns", "layer": "modal"}, {"s": "Some deals are shared, like a Co-Buy. Each agent gets half a side, so 34 deals make 32 sides.", "m": "ucm", "t": ["cobuy", "sides"], "tag": "Shared deals", "layer": "modal"}, {"s": "Below the cards are two charts. The first shows the units by transaction side, Buy Side and List Side.", "t": ["ucUnits"], "tag": "Units by side"}, {"s": "The second shows the volume by transaction side.", "t": ["ucVol"], "tag": "Volume by side"}]}, {"title": "Team Sold", "segs": [{"s": "On the right is Team Sold, for the year you picked. The goal is at the top right: 100 million dollars, and 225 units.", "t": ["soldHead", "goal"], "tag": "Team Sold and goal"}, {"s": "The first card is Units. The ring shows how close the team is to the goal. Here, 195 of 225 units is 87 percent.", "t": ["unitsRing"], "tag": "Units vs goal"}, {"s": "Hover over the ring, and a small box shows the projected year-end. It starts with the units closed so far, plus the deals under contract that are scheduled to close by December 31.", "m": "tipunits", "t": ["rows"], "tag": "Closed so far, plus Under contract", "layer": "modal"}, {"s": "Projected adds them up, and compares the total with the goal.", "m": "tipunits", "t": ["proj"], "tag": "Projected", "layer": "modal"}, {"s": "The note explains the rule. It assumes every deal closes on schedule. Deals with no closing date, or a date after December 31, are not counted.", "m": "tipunits", "t": ["note"], "tag": "How it is projected", "layer": "modal"}, {"s": "Next is Volume. When the goal is reached, the ring goes over 100 percent and gets a star.", "t": ["volRing"], "tag": "Volume vs goal"}, {"s": "The volume ring has the same projection, in dollars.", "m": "tipvol", "t": ["rows", "proj"], "tag": "Projected volume", "layer": "modal"}, {"s": "Click a card on Team Sold, and KOS lists every closed deal. At the top, it shows the deals, the sides, and the volume.", "m": "closed", "t": ["sum"], "tag": "Closed deals", "layer": "modal"}, {"s": "Each row is one closed deal, with the closing date, and the stage Closed.", "m": "closed", "t": ["rows"], "tag": "Closed rows", "layer": "modal"}, {"s": "Below the rings are the monthly charts. Units shows the sides closed each month. Blue is Rhode Island, and yellow is Connecticut.", "t": ["soldUnits"], "tag": "Units per month"}, {"s": "Volume shows the closed volume each month, in the same colors.", "t": ["soldVol"], "tag": "Volume per month"}]}, {"title": "Agent Ranking", "segs": [{"s": "Next is Agent Ranking. It lists the agents by volume, with the top agent first.", "m": "ranking", "t": ["head"], "tag": "Agent Ranking", "layer": "modal"}, {"s": "The note on the right says it is sorted by volume, and that the arrows compare with last year.", "m": "ranking", "t": ["note"], "tag": "Sorted by volume", "layer": "modal"}, {"s": "Each agent has a picture and a name. The gold star marks the number one agent.", "m": "ranking", "t": ["agents", "star"], "tag": "Agent, number one", "layer": "modal"}, {"s": "Then you see the units, and the volume, with a bar to compare agents.", "m": "ranking", "t": ["units", "vol"], "tag": "Units and Volume", "layer": "modal"}, {"s": "The Buy and List bar shows each agent's mix. Teal is Buy, and dark is List, with the counts below.", "m": "ranking", "t": ["mix"], "tag": "Buy and List mix", "layer": "modal"}, {"s": "The last column compares with 2025. A green up arrow is growth, and a red down arrow is a drop.", "m": "ranking", "t": ["vs"], "tag": "Compared with 2025", "layer": "modal"}, {"s": "It shows the top agents first. Press Show all agents to see everyone.", "m": "ranking", "t": ["showall"], "tag": "Show all agents", "layer": "modal"}]}, {"title": "Production by year", "segs": [{"s": "Last is Team Production by Year. It compares each year, so you can see how the team is growing.", "m": "prod", "t": ["title"], "tag": "Production by year", "layer": "modal"}, {"s": "These buttons choose the year that is highlighted.", "m": "prod", "t": ["years"], "tag": "Choose a year", "layer": "modal"}, {"s": "Units, year over year, shows the sides for each year. Blue is Rhode Island, and yellow is Connecticut. The total is above each bar.", "m": "prod", "t": ["units"], "tag": "Units by year", "layer": "modal"}, {"s": "Under each year, you see the Rhode Island and Connecticut counts. The small note shows the change compared with last year.", "m": "prod", "t": ["ulabels"], "tag": "RI, CT, change", "layer": "modal"}, {"s": "Volume, year over year, works the same way, in dollars.", "m": "prod", "t": ["vol"], "tag": "Volume by year", "layer": "modal"}]}, {"title": "Wrap up", "segs": [{"s": "That is the Team page. You now know how to read what is under contract, what has sold, how each agent ranks, and how each year compares."}, {"s": "Press Back to replay any part. Thank you for watching."}]}]};
+const STEPS = DATA.steps;
+/* target areas, in pixels of each screenshot */
+const R = {
+ main:{ title:{x:12,y:98,w:240,h:30}, tabs:{x:10,y:132,w:860,h:46}, filters:{x:8,y:184,w:362,h:42}, note:{x:366,y:190,w:380,h:26},
+  ucHead:{x:15,y:235,w:1068,h:46}, ucCards:{x:28,y:290,w:1043,h:108}, ucUnits:{x:28,y:406,w:516,h:402}, ucVol:{x:555,y:406,w:516,h:402},
+  soldHead:{x:1101,y:235,w:1067,h:46}, goal:{x:1985,y:246,w:178,h:26}, unitsRing:{x:1113,y:290,w:516,h:126}, volRing:{x:1640,y:290,w:516,h:126},
+  soldUnits:{x:1113,y:425,w:516,h:420}, soldVol:{x:1640,y:425,w:516,h:420} },
+ ucm:{ sum:{x:30,y:66,w:430,h:26}, head:{x:30,y:98,w:1050,h:30}, cobuy:{x:30,y:652,w:1050,h:106}, sides:{x:645,y:98,w:50,h:760} },
+ closed:{ sum:{x:30,y:64,w:430,h:26}, head:{x:30,y:96,w:1060,h:30}, rows:{x:30,y:130,w:1060,h:720} },
+ tipunits:{ rows:{x:24,y:152,w:340,h:58}, proj:{x:24,y:216,w:340,h:50}, note:{x:24,y:268,w:340,h:62} },
+ tipvol:{ rows:{x:24,y:150,w:455,h:58}, proj:{x:24,y:214,w:455,h:52}, note:{x:24,y:266,w:455,h:58} },
+ ranking:{ head:{x:10,y:8,w:2160,h:42}, note:{x:1900,y:14,w:262,h:28}, agents:{x:12,y:56,w:340,h:590}, star:{x:56,y:80,w:36,h:36},
+  units:{x:530,y:56,w:80,h:590}, vol:{x:745,y:56,w:210,h:590}, mix:{x:1375,y:56,w:160,h:590}, vs:{x:2100,y:56,w:70,h:590}, showall:{x:1005,y:648,w:150,h:26} },
+ prod:{ title:{x:14,y:18,w:270,h:56}, years:{x:1876,y:14,w:296,h:40}, units:{x:16,y:83,w:1070,h:563}, vol:{x:1101,y:83,w:1069,h:563},
+  ulabels:{x:50,y:548,w:1000,h:84}, vlabels:{x:1130,y:548,w:1020,h:84} }
+};
+const IMG={main:{w:2182,h:869,el:null},modal:{w:2179,h:685,el:null}};
+const MODAL={ranking:[2179,685],prod:[2170,662],closed:[1127,877],ucm:[1129,892],tipvol:[501,332],tipunits:[384,335]};
+const $=id=>document.getElementById(id);
+const box=$('box'),ring=$('ring'),tagl=$('tagl'),arrow=$('arrow'),ripple=$('ripple'),veil=$('veil');
+IMG.main.el=$('lMain'); IMG.modal.el=$('lModal');
+
+/* flatten */
+const S=[]; const STEP_START=[];
+STEPS.forEach((st,si)=>{ STEP_START.push(S.length); st.segs.forEach(g=>S.push(Object.assign({step:si,stitle:st.title},g))); });
+S.forEach((g,i)=>g.audio='audio/s'+String(i).padStart(2,'0')+'.mp3');
+
+let idx=0, playing=false, muted=false, speed=1, tok=0, started=false, cur=null, timer=null;
+const lastMain={tx:0,ty:0,sc:1};
+
+function union(layer,keys,m){
+  const rects = layer==='modal' ? R[m||'ranking'] : R[layer];
+  let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
+  keys.forEach(k=>{ const r=rects[k]; if(!r) return; x1=Math.min(x1,r.x);y1=Math.min(y1,r.y);x2=Math.max(x2,r.x+r.w);y2=Math.max(y2,r.y+r.h); });
+  return x2<0?null:{x:x1,y:y1,w:x2-x1,h:y2-y1};
+}
+function layout(seg){
+  const layer=seg.layer||'main', I=IMG[layer], bw=box.clientWidth, bh=box.clientHeight;
+  box.dataset.layer=layer;
+  if(layer==='modal'){const mm=seg.m||'ranking';I.w=MODAL[mm][0];I.h=MODAL[mm][1];document.querySelectorAll('#lModal .mi').forEach(e=>{e.style.display=(e.dataset.k===mm)?'block':'none'});I.el.style.width=I.w+'px';I.el.style.height=I.h+'px';}
+  const base = layer==='main' ? bw/I.w : Math.min((bh*0.95)/I.h,(bw*0.92)/I.w,1.7);
+  const r = seg.t ? union(layer,seg.t,seg.m) : null;
+  let z=1, cx=I.w/2, cy=I.h/2;
+  if(r){
+    const zmax = layer==='main' ? 3.2 : 2.4;
+    z=Math.max(1,Math.min(zmax, bw*0.6/(r.w*base), bh*0.5/(r.h*base)));
+    cx=r.x+r.w/2; cy=r.y+r.h/2;
+  }
+  const sc=base*z; let tx=bw/2-cx*sc, ty=bh/2-cy*sc;
+  const iw=I.w*sc, ih=I.h*sc;
+  tx = iw>bw ? Math.min(0,Math.max(bw-iw,tx)) : (bw-iw)/2;
+  ty = ih>bh ? Math.min(0,Math.max(bh-ih,ty)) : (bh-ih)/2;
+  I.el.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')';
+  if(layer==='main'){ lastMain.tx=tx; lastMain.ty=ty; lastMain.sc=sc; }
+  if(!r){ ring.classList.remove('on'); tagl.classList.remove('on'); arrow.classList.remove('on'); return; }
+  const pad=5, rx=r.x*sc+tx-pad, ry=r.y*sc+ty-pad, rw=r.w*sc+pad*2, rh=r.h*sc+pad*2;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px'; ring.style.width=rw+'px'; ring.style.height=rh+'px'; ring.classList.add('on');
+  const ax=rx+Math.min(rw*0.62,170), ay=ry+Math.min(rh*0.7,60);
+  arrow.style.transform='translate('+(ax-5)+'px,'+(ay-3)+'px)'; arrow.classList.add('on');
+  if(seg.tag){
+    tagl.textContent=seg.tag;
+    const below=(ry+rh+44)<bh;
+    tagl.style.left=Math.max(8,Math.min(rx,bw-170))+'px';
+    tagl.style.top=(below? ry+rh+8 : Math.max(8,ry-36))+'px'; tagl.classList.add('on');
+  } else tagl.classList.remove('on');
+  clearTimeout(layout.t);
+  layout.t=setTimeout(()=>{ ripple.style.left=ax+'px'; ripple.style.top=ay+'px'; ripple.classList.remove('go'); void ripple.offsetWidth; ripple.classList.add('go'); },1000);
+}
+function showSeg(i){
+  const g=S[i];
+  $('capStep').textContent='Step '+(g.step+1)+' of '+STEPS.length+' · '+g.stitle;
+  $('capText').textContent=g.s;
+  $('bar').style.width='0%';
+  document.querySelectorAll('#chap button').forEach((b,k)=>{ b.classList.toggle('cur',k===g.step); b.classList.toggle('done',k<g.step); });
+  layout(g);
+}
+new ResizeObserver(()=>{ box.classList.add('noanim'); layout(S[idx]); setTimeout(()=>box.classList.remove('noanim'),60); }).observe(box);
+
+/* audio */
+const cache={};
+function getAudio(i){ if(i<0||i>=S.length) return null; if(!cache[i]){ const a=new Audio(S[i].audio); a.preload='auto'; cache[i]=a; } return cache[i]; }
+const est=g=>Math.max(1800,(g.s.split(/\s+/).length*400+500)/speed);
+function stopAudio(){ clearTimeout(timer); if(cur){ cur.onended=null; cur.onerror=null; cur.pause(); cur=null; } }
+function done(my){
+  if(my!==tok||!playing) return;
+  timer=setTimeout(()=>{
+    if(my!==tok||!playing) return;
+    if(idx<S.length-1) startSeg(idx+1); else { playing=false; ui(); veilShow(true); }
+  },450/speed);
+}
+function startSeg(i){
+  stopAudio(); const my=++tok; idx=i; showSeg(i);
+  if(muted){ timer=setTimeout(()=>done(my),est(S[i])); return; }
+  const a=getAudio(i); cur=a;
+  const fallback=()=>{ if(my===tok&&playing){ clearTimeout(timer); timer=setTimeout(()=>done(my),est(S[i])); } };
+  try{ a.currentTime=0; }catch(e){}
+  a.playbackRate=speed; a.onended=()=>done(my); a.onerror=fallback;
+  const p=a.play(); if(p&&p.catch) p.catch(fallback);
+  getAudio(i+1);
+}
+function pause(){ playing=false; tok++; clearTimeout(timer); if(cur) cur.pause(); ui(); }
+function resume(){
+  playing=true; ui();
+  if(cur && !muted && !cur.ended && cur.currentTime>0.05 && cur.currentTime<(cur.duration||0)-0.05){
+    const my=++tok; cur.onended=()=>done(my); cur.play().catch(()=>startSeg(idx));
+  } else startSeg(idx);
+}
+function go(i,auto){
+  stopAudio(); tok++; idx=Math.max(0,Math.min(S.length-1,i)); veil.hidden=true; started=true;
+  if(auto){ playing=true; ui(); startSeg(idx); } else { playing=false; ui(); showSeg(idx); }
+}
+function veilShow(end){
+  $('veilH').textContent=end?'That is the end of this video':'Understanding Team Reporting';
+  $('veilP').textContent=end?'That is the Team page. You can replay any part.':'Read the Team Reporting numbers. About 4 minutes.';
+  $('veilGo').textContent=end?'Watch again':'Start'; $('veilS').hidden=!!end;veil.hidden=false;
+}
+function ui(){ $('bPlay').innerHTML=playing?'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>':'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>'; $('bPlay').setAttribute('aria-label',playing?'Pause':'Play'); $('bPlay').title=playing?'Pause':'Play'; }
+$('veilGo').onclick=()=>go(0,true);
+/* click the picture to play or pause */
+(function(){
+  var bx=$('box'); if(!bx) return; bx.classList.add('vplay');
+  var fl=document.createElement('div'); fl.className='pflash'; bx.appendChild(fl);
+  var PL='<svg viewBox="0 0 24 24" width="34" height="34" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg>', PA='<svg viewBox="0 0 24 24" width="34" height="34" fill="#fff"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>';
+  bx.addEventListener('click',function(e){
+    if(!started||!veil.hidden) return;
+    if(e.target.closest&&e.target.closest('button,select,a,.gbar')) return;
+    if(playing){ pause(); fl.innerHTML=PA; } else { resume(); fl.innerHTML=PL; }
+    fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
+  });
+})();
+
+$('bPlay').onclick=()=>{ if(!started){ go(0,true); return; } if(playing) pause(); else resume(); };
+$('bNext').onclick=()=>{ const s=S[idx].step; go(s+1<STEPS.length?STEP_START[s+1]:idx,playing); };
+$('bBack').onclick=()=>{ const s=S[idx].step; go(idx>STEP_START[s]?STEP_START[s]:STEP_START[Math.max(0,s-1)],playing); };
+$('bRestart').onclick=()=>go(0,true);
+$('bMute').onclick=()=>{ muted=!muted; $('bMute').innerHTML=muted?'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 9v6h4l5 4V5L8 9z"/></svg>'; $('bMute').title=muted?'Voice off (captions only)':'Voice on'; $('bMute').setAttribute('aria-pressed',muted); if(playing) startSeg(idx); else stopAudio(); };
+$('selSpeed').onchange=e=>{ speed=parseFloat(e.target.value); if(cur) cur.playbackRate=speed; };
+document.addEventListener('keydown',e=>{
+  if(/SELECT|INPUT|BUTTON/.test(e.target.tagName)&&e.code==='Space') return;
+  if(e.code==='Space'){ e.preventDefault(); $('bPlay').click(); }
+  else if(e.code==='ArrowRight') $('bNext').click();
+  else if(e.code==='ArrowLeft') $('bBack').click();
+});
+STEPS.forEach((st,i)=>{ const li=document.createElement('li'),b=document.createElement('button');
+  b.innerHTML='<span>'+(i+1)+'</span>'+st.title; b.onclick=()=>go(STEP_START[i],true); li.appendChild(b); $('chap').appendChild(li); });
+
+/* scrubber: one continuous bar for the whole video; click or drag to jump anywhere */
+(function(){
+  const DUR=[4.08, 10.73, 6.05, 9.98, 4.99, 8.18, 4.51, 6.34, 6.74, 6.17, 2.86, 7.9, 9.36, 10.61, 3.14, 9.22, 5.42, 2.95, 7.49, 4.15, 7.56, 3.5, 5.06, 4.85, 4.58, 3.7, 5.81, 6.74, 4.06, 5.52, 2.45, 7.66, 6.77, 3.12, 7.7, 2.93], GAP=0.45; const offs=[]; let tot=0; DUR.forEach(d=>{offs.push(tot);tot+=d+GAP;});
+  const gb=$('gbar'); let down=false, dragF=null;
+  function fracOf(ev){ const r=gb.getBoundingClientRect(); return Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)); }
+  function apply(f){
+    if(!started||muted) return;
+    const t=f*tot; let i=0; while(i<DUR.length-1&&t>=offs[i+1]) i++;
+    const within=Math.max(0,Math.min(t-offs[i],DUR[i]-0.1));
+    if(i!==idx){ if(playing) startSeg(i); else go(i,false); }
+    const a=getAudio(i); if(!a) return; if(!cur) cur=a;
+    try{ a.currentTime=within; }catch(e){}
+    if(playing){ const my=++tok; clearTimeout(timer); a.playbackRate=speed; a.onended=()=>done(my); const p=a.play(); if(p&&p.catch) p.catch(()=>{}); }
+  }
+  gb.addEventListener('pointerdown',e=>{ if(!started) return; down=true; try{gb.setPointerCapture(e.pointerId);}catch(_){} dragF=fracOf(e); $('bar').style.width=(dragF*100)+'%'; });
+  gb.addEventListener('pointermove',e=>{ if(!down) return; dragF=fracOf(e); $('bar').style.width=(dragF*100)+'%'; });
+  gb.addEventListener('pointerup',e=>{ if(!down) return; down=false; apply(fracOf(e)); dragF=null; });
+  gb.addEventListener('pointercancel',()=>{ down=false; dragF=null; });
+  setInterval(()=>{ if(down) return; const a=cur; const t=(offs[idx]||0)+(a&&isFinite(a.currentTime)?Math.min(a.currentTime,DUR[idx]||0):0); $('bar').style.width=Math.min(100,t/tot*100)+'%'; },100);
+
+  /* KOS bridge: report progress to the parent page and resume from a saved time */
+  (function(){
+    var ID=(location.pathname.replace(/\/+$/,'').split('/').pop()||'video'), resume=null, lastSent=-1;
+    window.addEventListener('message',function(e){ var d=e.data; if(d&&d.kosSeek>0) resume=d.kosSeek; });
+    function nowT(){ var a=cur; return (offs[idx]||0)+(a&&isFinite(a.currentTime)?Math.min(a.currentTime,DUR[idx]||0):0); }
+    setInterval(function(){ if(resume!=null&&started&&!muted){ var f=Math.min(0.995,resume/tot); resume=null; apply(f); } },300);
+    setInterval(function(){ if(!window.parent||window.parent===window) return; if(!started){ try{ window.parent.postMessage({kosVt:1,id:ID,h:document.documentElement.scrollHeight},'*'); }catch(_){} return; } var t=nowT(); if(Math.abs(t-lastSent)<0.5) return; lastSent=t; try{ window.parent.postMessage({kosVt:1,id:ID,t:Math.round(t*10)/10,tot:Math.round(tot*10)/10,ended:t>=tot-1.6,h:document.documentElement.scrollHeight},'*'); }catch(_){} },2000);
+    try{ window.parent.postMessage({kosVt:1,id:ID,ready:1,tot:Math.round(tot*10)/10,h:document.documentElement.scrollHeight},'*'); }catch(_){}
+  })();
+})();
+box.classList.add('noanim'); showSeg(0); setTimeout(()=>box.classList.remove('noanim'),80);
+</script>

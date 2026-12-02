@@ -1,0 +1,320 @@
+<title>Your KOS Home Base</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<script>try{if(window.parent!==window)document.documentElement.classList.add("emb")}catch(e){document.documentElement.classList.add("emb")}</script>
+<style>
+/* Layout: the real KOS screenshot fills a 2:1 screen. A camera pans and zooms to each area,
+   an amber spotlight and arrow follow the narration, and the Review window appears on top. */
+:root{
+  --bg:#EEF2F3; --surface:#FFFFFF; --fg:#1C2528; --muted:#5C6A70; --line:#D5DEE1;
+  --accent:#17766F; --accent-ink:#FFFFFF; --soft:#E1F0EE;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-head:"Space Grotesk","Inter",system-ui,sans-serif;
+  --screen:#DDEAE9;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12181A; --surface:#1B2326; --fg:#E7EEF0; --muted:#98A8AE; --line:#2B373B;
+    --accent:#4FC0B6; --accent-ink:#0B1B19; --soft:#1F3330; --screen:#27373A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12181A; --surface:#1B2326; --fg:#E7EEF0; --muted:#98A8AE; --line:#2B373B;
+  --accent:#4FC0B6; --accent-ink:#0B1B19; --soft:#1F3330; --screen:#27373A; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--font-head);font-size:1.35rem;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.top p{margin:0;color:var(--muted);font-size:.85rem}
+
+.box{position:relative;width:100%;aspect-ratio:2/1;border-radius:14px;overflow:hidden;background:var(--screen);
+  border:1px solid var(--line);box-shadow:0 10px 30px -14px rgba(20,40,45,.35)}
+.layer{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .95s cubic-bezier(.4,.1,.2,1),opacity .4s,filter .4s}
+.layer img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+#lMain{width:2194px;height:871px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+#lModal{width:601px;height:728px;opacity:0;pointer-events:none;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 30px 80px rgba(0,0,0,.5)}
+.box[data-layer="modal"] #lModal{opacity:1}
+.box[data-layer="modal"] #lMain{filter:brightness(.55)}
+.noanim .layer,.noanim .ring,.noanim .tagl,.noanim .arrow{transition:none!important}
+
+.ring{position:absolute;z-index:6;border:3px solid #FFB547;border-radius:8px;box-shadow:0 0 0 9999px rgba(14,24,28,.4);pointer-events:none;opacity:0;
+  left:0;top:0;transition:left .95s cubic-bezier(.4,.1,.2,1),top .95s cubic-bezier(.4,.1,.2,1),width .95s cubic-bezier(.4,.1,.2,1),height .95s cubic-bezier(.4,.1,.2,1),opacity .3s}
+.ring.on{opacity:1;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{border-color:#FFD99A}}
+.tagl{position:absolute;z-index:8;background:#FFB547;color:#2A2113;font-weight:700;font-size:13px;padding:4px 11px;border-radius:8px;white-space:nowrap;
+  pointer-events:none;opacity:0;left:0;top:0;transition:left .95s cubic-bezier(.4,.1,.2,1),top .95s cubic-bezier(.4,.1,.2,1),opacity .3s}
+.tagl.on{opacity:1}
+.arrow{position:absolute;z-index:9;left:0;top:0;width:34px;height:34px;pointer-events:none;opacity:0;
+  transition:transform .95s cubic-bezier(.4,.1,.2,1),opacity .3s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.arrow.on{opacity:1}
+.ripple{position:absolute;z-index:8;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:3px solid #fff;opacity:0;pointer-events:none}
+.ripple.go{animation:rip .8s ease-out}
+@keyframes rip{from{opacity:.95;transform:scale(.4)}to{opacity:0;transform:scale(3.4)}}
+.veil{position:absolute;inset:0;z-index:20;background:radial-gradient(120% 90% at 85% 0%,#1B5A5E 0%,rgba(27,90,94,0) 55%),linear-gradient(160deg,#0F2F33 0%,#0E2427 55%,#101A1C 100%);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0;text-align:left;color:#fff;padding:clamp(18px,6%,56px)}
+.veil[hidden]{display:none!important}
+.veil .ve{font:700 clamp(.62rem,1.3vw,.8rem)/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#7FD3CB;margin:0 0 clamp(6px,1.4vw,14px)}
+.veil h2{font-family:var(--font-head);margin:0;font-size:clamp(1.5rem,5.6vw,3.3rem);line-height:1.08;max-width:14em;text-wrap:balance}
+.veil p{margin:clamp(6px,1.2vw,12px) 0 0;font-size:clamp(.78rem,1.9vw,1.1rem);opacity:.9;max-width:30em}
+.veil .vrow{display:flex;align-items:center;gap:clamp(10px,2vw,18px);margin-top:clamp(14px,3vw,28px);flex-wrap:wrap}
+.veil .vs{font-size:clamp(.72rem,1.5vw,.9rem);opacity:.8}
+.veil .vs[hidden]{display:none}
+.go-btn{box-shadow:0 6px 18px -6px rgba(255,181,71,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+.box.vplay{cursor:pointer}
+.pflash{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(16,26,28,.62);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;z-index:15}
+.pflash.on{animation:pfl .6s ease-out}
+@keyframes pfl{0%{opacity:.95;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
+.go-btn{border:0;border-radius:999px;padding:12px 28px;font:600 1rem var(--font-body);background:#FFB547;color:#2A2113;cursor:pointer}
+
+.cap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;min-height:96px;display:flex;flex-direction:column;gap:4px}
+.cap small{color:var(--accent);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.72rem}
+.cap p{margin:0;font-size:clamp(1rem,2.3vw,1.3rem);line-height:1.4;text-wrap:pretty;max-width:62ch}
+.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button,.ctl select{font:500 .85rem var(--font-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+.ctl button:hover{border-color:var(--accent)}
+.ctl .play{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;min-width:104px}
+.ctl .sp2{flex:1}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chap{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.chap button{width:100%;text-align:left;font:500 .82rem var(--font-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.chap button span{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.75rem}
+.chap button.cur{border-color:var(--accent);background:var(--soft)}
+.chap button.done span{color:var(--accent)}
+.hint{color:var(--muted);font-size:.8rem;margin:0}
+@media (prefers-reduced-motion: reduce){.layer,.ring,.tagl,.arrow{transition-duration:.01s}.ring.on{animation:none}}
+
+.stagebar{background:#2b3a3d;border-radius:14px;padding:12px 12px}
+.glass{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:44px;padding:10px 18px;flex-wrap:wrap}
+.b3{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(#2fa3a3,#157a7a);color:#fff;box-shadow:0 3px 0 #0d5656,0 6px 10px rgba(0,0,0,.35);display:inline-flex;align-items:center;justify-content:center;transition:transform .1s,box-shadow .1s;padding:0;flex:none}
+.b3:hover{filter:brightness(1.1)}
+.b3:active{transform:translateY(3px);box-shadow:0 0 0 #0d5656,0 2px 4px rgba(0,0,0,.35)}
+.b3.big{width:56px;height:56px;box-shadow:0 3px 0 #0d5656,0 0 18px rgba(47,163,163,.7)}
+.b3.big:active{box-shadow:0 0 0 #0d5656,0 0 10px rgba(47,163,163,.7)}
+.b3.sm{width:36px;height:36px}
+.gbar{flex:1;min-width:90px;height:10px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden;cursor:pointer;touch-action:none;position:relative}.gbar:hover{background:rgba(255,255,255,.32)}
+.gbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fa3a3,#7fe0d6);pointer-events:none}
+.gmini{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#e6f6f5;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+.gmini:hover{background:rgba(255,255,255,.24)}
+.gsel{font:500 .8rem var(--font-body);color:#e6f6f5;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:7px 10px;cursor:pointer}
+.gsel option{color:#222}
+.glass button:focus-visible,.glass select:focus-visible{outline:2px solid #7fe0d6;outline-offset:2px}
+
+/* compact when shown inside KOS */
+html.emb .top{display:none}
+html.emb body{padding-block:6px 10px}
+html.emb .wrap{gap:8px}
+.vlogo{position:absolute;left:clamp(18px,6%,56px);top:clamp(16px,5%,44px);width:clamp(120px,24%,230px);height:auto;opacity:.95}
+.blogo{position:absolute;right:10px;bottom:10px;opacity:.9;width:clamp(78px,13%,120px);height:auto;z-index:12;pointer-events:none;background:rgba(255,255,255,.82);padding:4px 7px;border-radius:7px;box-shadow:0 2px 8px -3px rgba(0,0,0,.3)}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <h1>Your KOS Home Base</h1>
+    <p>About 5 minutes. Just watch and listen. The screens are real KOS screens with sample data.</p>
+  </div>
+
+  <div class="box" id="box" data-layer="main">
+    <div class="layer" id="lMain"><img src="img/overview.png" alt="KOS Overview page" width="2194" height="871"></div>
+    <div class="layer" id="lModal"><img id="mImg" src="img/m1.png" alt="KOS Review request window" width="601" height="728"></div>
+    <div class="ring" id="ring"></div><div class="tagl" id="tagl"></div><div class="ripple" id="ripple"></div>
+    <svg class="arrow" id="arrow" viewBox="0 0 34 34"><path d="M5 3l0 22 6-5.5 4 9 4-1.8-4-8.6 8.2-.4z" fill="#fff" stroke="#1B2A30" stroke-width="2" stroke-linejoin="round"/></svg>
+    <img class="blogo" src="img/key-logo.png" alt="KEY Real Estate" width="120" height="17"><div class="veil" id="veil"><img class="vlogo" src="img/key-logo-white.png" alt="KEY Real Estate" width="220" height="31"><div class="ve">KOS Training</div><h2 id="veilH">Your KOS Home Base</h2><p id="veilP">Find your way around the Overview page. About 4 minutes.</p><div class="vrow"><button class="go-btn" id="veilGo">Start</button><span class="vs" id="veilS">Turn your sound on first</span></div></div>
+  </div>
+
+  <div class="cap" aria-live="polite"><small id="capStep">Step 1</small><p id="capText">Press Start to begin.</p></div>
+  <div class="stagebar"><div class="glass"><button id="bBack" class="b3 sm" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="bPlay" class="b3 big play" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button><button id="bNext" class="b3 sm" aria-label="Next" title="Next"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button><div class="gbar" id="gbar" role="slider" aria-label="Position in this part. Click to jump back or forward a few seconds." title="Click to jump within this part"><i id="bar"></i></div><button id="bRestart" class="gmini" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8z"/></svg></button><button id="bMute" class="gmini" aria-pressed="false" aria-label="Voice" title="Voice on"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 9v6h4l5 4V5L8 9z"/></svg></button><select id="selSpeed" class="gsel" aria-label="Speed"><option value="0.9">Slower</option><option value="1" selected>Normal speed</option><option value="1.15">Faster</option></select></div></div>
+  <p class="hint">Tip: space bar plays or pauses. Left and right arrow keys move between steps. Use the step buttons below to replay any part.</p>
+  <ul class="chap" id="chap"></ul>
+</div>
+
+<script>
+const DATA = {"steps": [{"title": "Top of the screen", "segs": [{"s": "These are the tabs of KOS. The dark one, Overview, is the page you are on. It is your home page.", "t": ["tabs"], "tag": "Tabs"}, {"s": "The number next to Overview tells you how many new requests are waiting for someone.", "t": ["tab-badge"], "tag": "New requests waiting"}, {"s": "Tasks, Properties and Reporting are the next three tabs you will learn. We will go through them in the next videos.", "t": ["tabs-next"], "tag": "Learn these next"}]}, {"title": "Search and buttons", "segs": [{"s": "This is the search field. Type a property, a task, or a request, and KOS will find it.", "t": ["search"], "tag": "Search"}, {"s": "Add task lets you create a task yourself.", "t": ["add"], "tag": "Add task"}, {"s": "Favorites keeps your shortcuts. The small number shows how many you saved.", "t": ["fav"], "tag": "Favorites"}, {"s": "Clock is for your time in and time out.", "t": ["clock"], "tag": "Clock"}, {"s": "Tips shows short reminders about how to use KOS.", "t": ["tips"], "tag": "Tips"}, {"s": "Ticket is how you report a problem, or send a suggestion. Use it any time something looks wrong.", "t": ["ticket"], "tag": "Ticket"}]}, {"title": "The Overview page", "segs": [{"s": "At the top left, KOS shows when the page was last updated, in Eastern time.", "t": ["updated"], "tag": "Last updated"}, {"s": "On the right, tick My items only, to see only your own items. KOS remembers your choice.", "t": ["myitems"], "tag": "My items only"}]}, {"title": "New Requests", "segs": [{"s": "Now, the most important box: New Requests. When an agent sends a request by email, it lands here.", "t": ["nr-panel"], "tag": "New Requests"}, {"s": "At the top right of this box, you see how many requests came in today, how many were claimed, and how long the oldest one has been waiting. Keep that waiting time low.", "t": ["nr-stats"], "tag": "Today's numbers"}, {"s": "Press Refresh to check for new requests.", "t": ["refresh"], "tag": "Refresh"}, {"s": "Each line is one request. You see what it is, which agent sent it, what KOS suggests it is, and when it was received.", "t": ["nr-head"], "tag": "One line = one request"}, {"s": "Click the magnifier to preview the message.", "t": ["magnifier"], "tag": "Preview"}, {"s": "When you are ready to take it, press Review.", "t": ["review-btn"], "tag": "Review"}]}, {"title": "Review and approve", "segs": [{"s": "The request opens in this window. At the top is the full email from the agent. Read it first.", "m": "m1", "t": ["email"], "tag": "The email", "layer": "modal"}, {"s": "Below the email, KOS has already split it into tasks. This email asks for two things, so you see two lines: Prepare MLS docs, and Order sign post.", "m": "m1", "t": ["rows"], "tag": "One line = one task", "layer": "modal"}, {"s": "The tag on the right is the task type. KOS guessed MLS Docs for the first line. For the second line, it could not guess, so it says Type.", "m": "m1", "t": ["tags"], "tag": "Task type", "layer": "modal"}, {"s": "Click Type to choose the right one for the second line.", "m": "m2", "t": ["typepill"], "tag": "Choose the type", "layer": "modal"}, {"s": "A list opens. Type a few letters to search, then click the task type you want.", "m": "m2", "t": ["typelist"], "tag": "Search, then click", "layer": "modal"}, {"s": "Now, check only the lines that are correct. Select all and Clear help you do it faster.", "m": "m1", "t": ["select"], "tag": "Select all, or Clear", "layer": "modal"}, {"s": "Here, only the first line is ticked, so it says 1 of 2 selected. Lines you leave unticked will not be created.", "m": "m3", "t": ["count", "row1"], "tag": "Only ticked lines", "layer": "modal"}, {"s": "This is the due date. It is today by default. Change it if the task is due on another day.", "m": "m1", "t": ["date"], "tag": "Due date", "layer": "modal"}, {"s": "You can also type a property or a task name. This one is optional.", "m": "m1", "t": ["prop"], "tag": "Optional", "layer": "modal"}, {"s": "If the request is not needed, press Dismiss. KOS asks you to click again, to make sure. Dismiss removes the email from New Requests, without creating any tasks.", "m": "m4", "t": ["warn", "again"], "tag": "Click again to dismiss", "layer": "modal"}, {"s": "When everything is right, press Approve. The button shows how many tasks it will create. KOS creates them, and they are automatically yours. You do not need to claim them.", "m": "m3", "t": ["approve"], "tag": "Approve", "layer": "modal"}]}, {"title": "Team", "segs": [{"s": "In the middle is the Team box. It shows who is on shift, how many tasks each person has open, and how many they claimed today.", "t": ["team"], "tag": "Team"}]}, {"title": "Needs Attention", "segs": [{"s": "Next is Needs Attention. These are properties with something due, or already late.", "t": ["na-panel"], "tag": "Needs Attention"}, {"s": "At the top you see how many properties, how many are overdue, and how many are due today. Then you see the count for each item, like Mortgage, Appraisal, Closing and Inspection.", "t": ["na-stats"], "tag": "The counts"}, {"s": "Each line is one property, with its agent, the VA, the item, the due date, and an alert.", "t": ["na-table"], "tag": "One line = one property"}, {"s": "In the alert, red means overdue, and orange means due today. Start with the red ones.", "t": ["na-alert"], "tag": "Red first"}]}, {"title": "Tickets", "segs": [{"s": "The last box is Tickets. It shows problems and suggestions from VAs and staff.", "t": ["tickets"], "tag": "Tickets"}, {"s": "Use these buttons to show only Open, Replied, or Resolved tickets.", "t": ["tk-chips"], "tag": "Filter"}]}, {"title": "Find", "segs": [{"s": "On the far right is Find. It helps you reach a report or an admin page quickly.", "t": ["find"], "tag": "Find"}, {"s": "Type a name here, and the list will narrow down.", "t": ["find-search"], "tag": "Search reports and admin"}, {"s": "Or just click one of the reports in the list. Each one has a short note beside it, so you know what it shows.", "t": ["find-reports"], "tag": "Reports"}, {"s": "Further down are the Admin pages, like Activity Log, Agents, and Forms. These are for setup, and only managers can open them.", "t": ["find-admin"], "tag": "Admin pages"}]}, {"title": "Wrap up", "segs": [{"s": "That is the Overview page. A good habit is to start here every day: check New Requests first, then Needs Attention."}, {"s": "Next, we will go inside Tasks. Press Back to replay any part. Thank you for watching."}]}]};
+const STEPS = DATA.steps;
+/* target areas, in pixels of each screenshot */
+const R = {
+ main:{
+  tabs:{x:251,y:14,w:674,h:36}, "tab-overview":{x:251,y:14,w:113,h:36}, "tab-badge":{x:324,y:23,w:28,h:20},
+  "tabs-next":{x:372,y:14,w:245,h:36}, search:{x:1359,y:17,w:265,h:30}, add:{x:1644,y:15,w:101,h:35},
+  fav:{x:1752,y:10,w:107,h:43}, clock:{x:1865,y:15,w:85,h:35}, tips:{x:1957,y:15,w:77,h:35}, ticket:{x:2040,y:15,w:88,h:35},
+  updated:{x:28,y:121,w:110,h:16}, myitems:{x:2046,y:119,w:104,h:20},
+  "nr-panel":{x:30,y:150,w:1049,h:373}, "nr-stats":{x:614,y:160,w:372,h:30}, refresh:{x:995,y:163,w:70,h:24},
+  "nr-head":{x:38,y:208,w:1037,h:60}, magnifier:{x:423,y:240,w:24,h:24}, "review-btn":{x:934,y:242,w:66,h:22},
+  team:{x:1094,y:150,w:565,h:373}, "na-panel":{x:30,y:538,w:1049,h:333}, "na-stats":{x:443,y:548,w:620,h:26},
+  "na-table":{x:30,y:592,w:1049,h:255}, "na-alert":{x:891,y:622,w:182,h:210}, tickets:{x:1094,y:538,w:565,h:333},
+  "tk-chips":{x:1367,y:546,w:284,h:26},
+  find:{x:1675,y:150,w:482,h:721}, "find-search":{x:1686,y:201,w:460,h:38}, "find-reports":{x:1686,y:268,w:460,h:450}, "find-admin":{x:1686,y:726,w:460,h:145}
+ },
+ m1:{
+  email:{x:28,y:61,w:550,h:235}, rows:{x:28,y:337,w:550,h:60}, tags:{x:500,y:337,w:80,h:58},
+  select:{x:446,y:305,w:133,h:25}, date:{x:28,y:410,w:130,h:32}, prop:{x:162,y:410,w:261,h:32}, dismiss:{x:426,y:411,w:70,h:30}, approve:{x:498,y:411,w:81,h:30}
+ },
+ m2:{ typepill:{x:526,y:364,w:56,h:24}, typelist:{x:380,y:396,w:208,h:350} },
+ m3:{ count:{x:16,y:304,w:90,h:20}, row1:{x:16,y:334,w:556,h:26}, approve:{x:478,y:407,w:92,h:30} },
+ m4:{ warn:{x:26,y:393,w:410,h:20}, again:{x:406,y:420,w:92,h:32} }
+};
+const IMG={main:{w:2194,h:871,el:null},modal:{w:601,h:728,el:null}};
+const MODAL={m1:[601,728],m2:[611,763],m3:[586,724],m4:[603,732]};
+const $=id=>document.getElementById(id);
+const box=$('box'),ring=$('ring'),tagl=$('tagl'),arrow=$('arrow'),ripple=$('ripple'),veil=$('veil');
+IMG.main.el=$('lMain'); IMG.modal.el=$('lModal');
+
+/* flatten */
+const S=[]; const STEP_START=[];
+STEPS.forEach((st,si)=>{ STEP_START.push(S.length); st.segs.forEach(g=>S.push(Object.assign({step:si,stitle:st.title},g))); });
+S.forEach((g,i)=>g.audio='audio/s'+String(i).padStart(2,'0')+'.mp3');
+
+let idx=0, playing=false, muted=false, speed=1, tok=0, started=false, cur=null, timer=null;
+const lastMain={tx:0,ty:0,sc:1};
+
+function union(layer,keys,m){
+  const rects = layer==='modal' ? R[m||'m1'] : R[layer];
+  let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
+  keys.forEach(k=>{ const r=rects[k]; if(!r) return; x1=Math.min(x1,r.x);y1=Math.min(y1,r.y);x2=Math.max(x2,r.x+r.w);y2=Math.max(y2,r.y+r.h); });
+  return x2<0?null:{x:x1,y:y1,w:x2-x1,h:y2-y1};
+}
+function layout(seg){
+  const layer=seg.layer||'main', I=IMG[layer], bw=box.clientWidth, bh=box.clientHeight;
+  box.dataset.layer=layer;
+  if(layer==='modal'){const mm=seg.m||'m1';I.w=MODAL[mm][0];I.h=MODAL[mm][1];const mi=$('mImg');if(!mi.src.endsWith('img/'+mm+'.png'))mi.src='img/'+mm+'.png';I.el.style.width=I.w+'px';I.el.style.height=I.h+'px';}
+  const base = layer==='main' ? bw/I.w : (bh*0.95)/I.h;
+  const r = seg.t ? union(layer,seg.t,seg.m) : null;
+  let z=1, cx=I.w/2, cy=I.h/2;
+  if(r){
+    const zmax = layer==='main' ? 3.2 : 1.9;
+    z=Math.max(1,Math.min(zmax, bw*0.6/(r.w*base), bh*0.5/(r.h*base)));
+    cx=r.x+r.w/2; cy=r.y+r.h/2;
+  }
+  const sc=base*z; let tx=bw/2-cx*sc, ty=bh/2-cy*sc;
+  const iw=I.w*sc, ih=I.h*sc;
+  tx = iw>bw ? Math.min(0,Math.max(bw-iw,tx)) : (bw-iw)/2;
+  ty = ih>bh ? Math.min(0,Math.max(bh-ih,ty)) : (bh-ih)/2;
+  I.el.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')';
+  if(layer==='main'){ lastMain.tx=tx; lastMain.ty=ty; lastMain.sc=sc; }
+  if(!r){ ring.classList.remove('on'); tagl.classList.remove('on'); arrow.classList.remove('on'); return; }
+  const pad=5, rx=r.x*sc+tx-pad, ry=r.y*sc+ty-pad, rw=r.w*sc+pad*2, rh=r.h*sc+pad*2;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px'; ring.style.width=rw+'px'; ring.style.height=rh+'px'; ring.classList.add('on');
+  const ax=rx+Math.min(rw*0.62,170), ay=ry+Math.min(rh*0.7,60);
+  arrow.style.transform='translate('+(ax-5)+'px,'+(ay-3)+'px)'; arrow.classList.add('on');
+  if(seg.tag){
+    tagl.textContent=seg.tag;
+    const below=(ry+rh+44)<bh;
+    tagl.style.left=Math.max(8,Math.min(rx,bw-170))+'px';
+    tagl.style.top=(below? ry+rh+8 : Math.max(8,ry-36))+'px'; tagl.classList.add('on');
+  } else tagl.classList.remove('on');
+  clearTimeout(layout.t);
+  layout.t=setTimeout(()=>{ ripple.style.left=ax+'px'; ripple.style.top=ay+'px'; ripple.classList.remove('go'); void ripple.offsetWidth; ripple.classList.add('go'); },1000);
+}
+function showSeg(i){
+  const g=S[i];
+  $('capStep').textContent='Step '+(g.step+1)+' of '+STEPS.length+' · '+g.stitle;
+  $('capText').textContent=g.s;
+  $('bar').style.width='0%';
+  document.querySelectorAll('#chap button').forEach((b,k)=>{ b.classList.toggle('cur',k===g.step); b.classList.toggle('done',k<g.step); });
+  layout(g);
+}
+new ResizeObserver(()=>{ box.classList.add('noanim'); layout(S[idx]); setTimeout(()=>box.classList.remove('noanim'),60); }).observe(box);
+
+/* audio */
+const cache={};
+function getAudio(i){ if(i<0||i>=S.length) return null; if(!cache[i]){ const a=new Audio(S[i].audio); a.preload='auto'; cache[i]=a; } return cache[i]; }
+const est=g=>Math.max(1800,(g.s.split(/\s+/).length*400+500)/speed);
+function stopAudio(){ clearTimeout(timer); if(cur){ cur.onended=null; cur.onerror=null; cur.pause(); cur=null; } }
+function done(my){
+  if(my!==tok||!playing) return;
+  timer=setTimeout(()=>{
+    if(my!==tok||!playing) return;
+    if(idx<S.length-1) startSeg(idx+1); else { playing=false; ui(); veilShow(true); }
+  },450/speed);
+}
+function startSeg(i){
+  stopAudio(); const my=++tok; idx=i; showSeg(i);
+  if(muted){ timer=setTimeout(()=>done(my),est(S[i])); return; }
+  const a=getAudio(i); cur=a;
+  const fallback=()=>{ if(my===tok&&playing){ clearTimeout(timer); timer=setTimeout(()=>done(my),est(S[i])); } };
+  try{ a.currentTime=0; }catch(e){}
+  a.playbackRate=speed; a.onended=()=>done(my); a.onerror=fallback;
+  const p=a.play(); if(p&&p.catch) p.catch(fallback);
+  getAudio(i+1);
+}
+function pause(){ playing=false; tok++; clearTimeout(timer); if(cur) cur.pause(); ui(); }
+function resume(){
+  playing=true; ui();
+  if(cur && !muted && !cur.ended && cur.currentTime>0.05 && cur.currentTime<(cur.duration||0)-0.05){
+    const my=++tok; cur.onended=()=>done(my); cur.play().catch(()=>startSeg(idx));
+  } else startSeg(idx);
+}
+function go(i,auto){
+  stopAudio(); tok++; idx=Math.max(0,Math.min(S.length-1,i)); veil.hidden=true; started=true;
+  if(auto){ playing=true; ui(); startSeg(idx); } else { playing=false; ui(); showSeg(idx); }
+}
+function veilShow(end){
+  $('veilH').textContent=end?'That is the end of this video':'Your KOS Home Base';
+  $('veilP').textContent=end?'Next up: Tasks, Properties and Reporting. You can replay any part.':'Find your way around the Overview page. About 4 minutes.';
+  $('veilGo').textContent=end?'Watch again':'Start'; $('veilS').hidden=!!end;veil.hidden=false;
+}
+function ui(){ $('bPlay').innerHTML=playing?'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>':'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>'; $('bPlay').setAttribute('aria-label',playing?'Pause':'Play'); $('bPlay').title=playing?'Pause':'Play'; }
+$('veilGo').onclick=()=>go(0,true);
+/* click the picture to play or pause */
+(function(){
+  var bx=$('box'); if(!bx) return; bx.classList.add('vplay');
+  var fl=document.createElement('div'); fl.className='pflash'; bx.appendChild(fl);
+  var PL='<svg viewBox="0 0 24 24" width="34" height="34" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg>', PA='<svg viewBox="0 0 24 24" width="34" height="34" fill="#fff"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>';
+  bx.addEventListener('click',function(e){
+    if(!started||!veil.hidden) return;
+    if(e.target.closest&&e.target.closest('button,select,a,.gbar')) return;
+    if(playing){ pause(); fl.innerHTML=PA; } else { resume(); fl.innerHTML=PL; }
+    fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
+  });
+})();
+
+$('bPlay').onclick=()=>{ if(!started){ go(0,true); return; } if(playing) pause(); else resume(); };
+$('bNext').onclick=()=>{ const s=S[idx].step; go(s+1<STEPS.length?STEP_START[s+1]:idx,playing); };
+$('bBack').onclick=()=>{ const s=S[idx].step; go(idx>STEP_START[s]?STEP_START[s]:STEP_START[Math.max(0,s-1)],playing); };
+$('bRestart').onclick=()=>go(0,true);
+$('bMute').onclick=()=>{ muted=!muted; $('bMute').innerHTML=muted?'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 9v6h4l5 4V5L8 9z"/></svg>'; $('bMute').title=muted?'Voice off (captions only)':'Voice on'; $('bMute').setAttribute('aria-pressed',muted); if(playing) startSeg(idx); else stopAudio(); };
+$('selSpeed').onchange=e=>{ speed=parseFloat(e.target.value); if(cur) cur.playbackRate=speed; };
+document.addEventListener('keydown',e=>{
+  if(/SELECT|INPUT|BUTTON/.test(e.target.tagName)&&e.code==='Space') return;
+  if(e.code==='Space'){ e.preventDefault(); $('bPlay').click(); }
+  else if(e.code==='ArrowRight') $('bNext').click();
+  else if(e.code==='ArrowLeft') $('bBack').click();
+});
+STEPS.forEach((st,i)=>{ const li=document.createElement('li'),b=document.createElement('button');
+  b.innerHTML='<span>'+(i+1)+'</span>'+st.title; b.onclick=()=>go(STEP_START[i],true); li.appendChild(b); $('chap').appendChild(li); });
+
+/* scrubber: one continuous bar for the whole video; click or drag to jump anywhere */
+(function(){
+  const DUR=[5.9, 4.42, 5.81, 5.4, 2.23, 3.84, 2.11, 2.95, 5.83, 4.87, 5.69, 5.95, 9.12, 2.11, 7.03, 2.23, 2.09, 5.62, 9.6, 8.4, 2.52, 4.54, 5.04, 6.46, 5.3, 3.86, 9.89, 9.91, 7.25, 4.44, 10.03, 4.97, 4.99, 5.06, 4.06, 4.58, 2.47, 5.74, 7.61, 6.74, 4.92], GAP=0.45; const offs=[]; let tot=0; DUR.forEach(d=>{offs.push(tot);tot+=d+GAP;});
+  const gb=$('gbar'); let down=false, dragF=null;
+  function fracOf(ev){ const r=gb.getBoundingClientRect(); return Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)); }
+  function apply(f){
+    if(!started||muted) return;
+    const t=f*tot; let i=0; while(i<DUR.length-1&&t>=offs[i+1]) i++;
+    const within=Math.max(0,Math.min(t-offs[i],DUR[i]-0.1));
+    if(i!==idx){ if(playing) startSeg(i); else go(i,false); }
+    const a=getAudio(i); if(!a) return; if(!cur) cur=a;
+    try{ a.currentTime=within; }catch(e){}
+    if(playing){ const my=++tok; clearTimeout(timer); a.playbackRate=speed; a.onended=()=>done(my); const p=a.play(); if(p&&p.catch) p.catch(()=>{}); }
+  }
+  gb.addEventListener('pointerdown',e=>{ if(!started) return; down=true; try{gb.setPointerCapture(e.pointerId);}catch(_){} dragF=fracOf(e); $('bar').style.width=(dragF*100)+'%'; });
+  gb.addEventListener('pointermove',e=>{ if(!down) return; dragF=fracOf(e); $('bar').style.width=(dragF*100)+'%'; });
+  gb.addEventListener('pointerup',e=>{ if(!down) return; down=false; apply(fracOf(e)); dragF=null; });
+  gb.addEventListener('pointercancel',()=>{ down=false; dragF=null; });
+  setInterval(()=>{ if(down) return; const a=cur; const t=(offs[idx]||0)+(a&&isFinite(a.currentTime)?Math.min(a.currentTime,DUR[idx]||0):0); $('bar').style.width=Math.min(100,t/tot*100)+'%'; },100);
+
+  /* KOS bridge: report progress to the parent page and resume from a saved time */
+  (function(){
+    var ID=(location.pathname.replace(/\/+$/,'').split('/').pop()||'video'), resume=null, lastSent=-1;
+    window.addEventListener('message',function(e){ var d=e.data; if(d&&d.kosSeek>0) resume=d.kosSeek; });
+    function nowT(){ var a=cur; return (offs[idx]||0)+(a&&isFinite(a.currentTime)?Math.min(a.currentTime,DUR[idx]||0):0); }
+    setInterval(function(){ if(resume!=null&&started&&!muted){ var f=Math.min(0.995,resume/tot); resume=null; apply(f); } },300);
+    setInterval(function(){ if(!window.parent||window.parent===window) return; if(!started){ try{ window.parent.postMessage({kosVt:1,id:ID,h:document.documentElement.scrollHeight},'*'); }catch(_){} return; } var t=nowT(); if(Math.abs(t-lastSent)<0.5) return; lastSent=t; try{ window.parent.postMessage({kosVt:1,id:ID,t:Math.round(t*10)/10,tot:Math.round(tot*10)/10,ended:t>=tot-1.6,h:document.documentElement.scrollHeight},'*'); }catch(_){} },2000);
+    try{ window.parent.postMessage({kosVt:1,id:ID,ready:1,tot:Math.round(tot*10)/10,h:document.documentElement.scrollHeight},'*'); }catch(_){}
+  })();
+})();
+box.classList.add('noanim'); showSeg(0); setTimeout(()=>box.classList.remove('noanim'),80);
+</script>
