@@ -281,7 +281,7 @@ STEPS.forEach((st,i)=>{ const li=document.createElement('li'),b=document.createE
 
 /* scrubber: one continuous bar for the whole video; click or drag to jump anywhere */
 (function(){
-  const DUR=[4.08, 10.73, 6.05, 9.98, 4.99, 8.18, 4.51, 6.34, 6.74, 6.17, 2.86, 7.9, 9.36, 10.61, 3.14, 9.22, 5.42, 2.95, 7.49, 4.15, 7.56, 3.5, 5.06, 4.85, 4.58, 3.7, 5.81, 6.74, 4.06, 5.52, 2.45, 7.66, 6.77, 3.12, 7.7, 2.93], GAP=0.45; const offs=[]; let tot=0; DUR.forEach(d=>{offs.push(tot);tot+=d+GAP;});
+  const DUR=[4.08, 10.54, 6.05, 9.98, 4.99, 8.33, 4.51, 6.34, 6.74, 6.17, 2.86, 7.9, 9.36, 10.61, 3.14, 9.22, 5.42, 2.95, 7.73, 4.15, 7.56, 3.5, 5.06, 4.85, 4.58, 3.7, 5.81, 6.74, 4.06, 5.52, 2.45, 7.66, 6.77, 3.12, 7.7, 2.93], GAP=0.45; const offs=[]; let tot=0; DUR.forEach(d=>{offs.push(tot);tot+=d+GAP;});
   const gb=$('gbar'); let down=false, dragF=null;
   function fracOf(ev){ const r=gb.getBoundingClientRect(); return Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)); }
   function apply(f){

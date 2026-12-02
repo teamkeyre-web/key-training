@@ -292,7 +292,7 @@ STEPS.forEach((st,i)=>{ const li=document.createElement('li'),b=document.createE
 
 /* scrubber: one continuous bar for the whole video; click or drag to jump anywhere */
 (function(){
-  const DUR=[4.46, 8.54, 7.2, 4.94, 7.18, 4.78, 7.3, 6.24, 5.57, 2.76, 2.59, 5.21, 2.78, 3.74, 9.7, 5.04, 7.08, 3.6, 3.94, 3.58, 1.51, 6.07, 8.71, 5.83, 8.35, 5.28, 6.31, 8.52, 4.06, 1.63, 9.38, 8.02, 12.17, 7.75, 3.17, 12.14, 6.82, 5.38, 12.48, 2.23, 4.7, 5.42, 8.64, 6.05, 5.64, 5.57, 4.94, 4.01, 5.04], GAP=0.45; const offs=[]; let tot=0; DUR.forEach(d=>{offs.push(tot);tot+=d+GAP;});
+  const DUR=[4.46, 8.54, 7.01, 4.94, 7.18, 4.78, 7.3, 6.24, 5.57, 2.76, 2.59, 5.21, 2.78, 3.74, 9.7, 5.04, 7.08, 3.6, 3.94, 3.58, 1.51, 6.26, 8.71, 5.74, 8.42, 5.28, 6.31, 8.52, 4.06, 1.63, 9.77, 8.02, 12.38, 7.75, 3.17, 12.14, 6.82, 5.38, 12.77, 2.23, 4.7, 5.42, 8.64, 6.05, 5.64, 5.57, 4.94, 4.01, 5.04], GAP=0.45; const offs=[]; let tot=0; DUR.forEach(d=>{offs.push(tot);tot+=d+GAP;});
   const gb=$('gbar'); let down=false, dragF=null;
   function fracOf(ev){ const r=gb.getBoundingClientRect(); return Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)); }
   function apply(f){
