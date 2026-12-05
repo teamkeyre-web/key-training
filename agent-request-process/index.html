@@ -90,8 +90,8 @@ table.tr{border-collapse:collapse;width:100%;font-size:19px}table.tr th{backgrou
 <div class="box" id="box"><div id="scenes"></div>
 <div class="ring" id="ring"></div><div class="tagl" id="tagl"></div>
 <svg class="arrow" id="arrow" viewBox="0 0 34 34"><path d="M5 3l0 22 6-5.5 4 9 4-1.8-4-8.6 8.2-.4z" fill="#fff" stroke="#1B2A30" stroke-width="2" stroke-linejoin="round"/></svg>
-<img class="blogo" src="img/key-logo.png?v=4" alt="KEY Real Estate" width="120" height="17">
-<div class="veil" id="veil"><img class="vlogo" src="img/key-logo-white.png?v=4" alt="KEY Real Estate"><div class="ve">KOS Training</div><h2 id="veilH">Agent Request Process</h2><p id="veilP">How a request goes from the agent's email to the final update. About 4 minutes.</p><div class="vrow"><button class="go-btn" id="veilGo">Start</button><span class="vs" id="veilS">Turn your sound on first</span></div></div></div>
+<img class="blogo" src="img/key-logo.png?v=5" alt="KEY Real Estate" width="120" height="17">
+<div class="veil" id="veil"><img class="vlogo" src="img/key-logo-white.png?v=5" alt="KEY Real Estate"><div class="ve">KOS Training</div><h2 id="veilH">Agent Request Process</h2><p id="veilP">How a request goes from the agent's email to the final update. About 4 minutes.</p><div class="vrow"><button class="go-btn" id="veilGo">Start</button><span class="vs" id="veilS">Turn your sound on first</span></div></div></div>
 <div class="cap" aria-live="polite"><small id="capStep">Step 1</small><p id="capText">Press Start to begin.</p></div>
 <div class="stagebar"><div class="glass">
 <button id="bBack" class="b3 sm" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
@@ -134,7 +134,7 @@ Object.keys(SC).forEach(k=>{const d=document.createElement('div');d.className='s
 function measure(k,sel){const key=k+sel;if(RECT[key])return RECT[key];const s=sceneEl[k],old=s.style.transform;s.style.transition='none';s.style.transform='none';const sr=s.getBoundingClientRect(),e=s.querySelector(sel);if(!e){return null}const r=e.getBoundingClientRect();s.style.transform=old;void s.offsetWidth;s.style.transition='';return RECT[key]={x:r.left-sr.left,y:r.top-sr.top,w:r.width,h:r.height};}
 /* flatten */
 const S=[],STEP_START=[];STEPS.forEach((st,si)=>{STEP_START.push(S.length);st.segs.forEach(g=>S.push(Object.assign({step:si,stitle:st.title},g)));});
-S.forEach((g,i)=>g.audio='audio/s'+String(i).padStart(2,'0')+'.mp3?v=4');
+S.forEach((g,i)=>g.audio='audio/s'+String(i).padStart(2,'0')+'.mp3?v=5');
 let idx=0,playing=false,muted=false,speed=1,tok=0,started=false,cur=null,timer=null;
 function union(k,sels){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;sels.forEach(s=>{const r=measure(k,s);if(!r)return;x1=Math.min(x1,r.x);y1=Math.min(y1,r.y);x2=Math.max(x2,r.x+r.w);y2=Math.max(y2,r.y+r.h);});return x2<0?null:{x:x1,y:y1,w:x2-x1,h:y2-y1};}
 let lastScene=null;
