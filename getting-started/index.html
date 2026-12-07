@@ -107,6 +107,16 @@ html.emb body{padding-block:6px 10px}
 html.emb .wrap{gap:8px}
 .vlogo{position:absolute;left:clamp(18px,6%,56px);top:clamp(16px,5%,44px);width:clamp(120px,24%,230px);height:auto;opacity:.95}
 .blogo{position:absolute;right:10px;bottom:10px;opacity:.9;width:clamp(78px,13%,120px);height:auto;z-index:12;pointer-events:none;background:rgba(255,255,255,.82);padding:4px 7px;border-radius:7px;box-shadow:0 2px 8px -3px rgba(0,0,0,.3)}
+/* light KEY start screen */
+.veil{background:linear-gradient(135deg,#fff 0%,#f4faf9 55%,#e3f2f1 100%)!important;color:#343433!important}
+.veil::before{content:"";position:absolute;right:-8%;top:-18%;width:55%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(31,143,141,.16),rgba(31,143,141,0) 70%);pointer-events:none}
+.veil::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:linear-gradient(90deg,#1F8F8D,#343433)}
+.veil .ve{color:#1F8F8D!important}
+.veil h2{color:#343433!important}
+.veil p{color:#5d6566!important;opacity:1!important}
+.veil .vs{color:#5d6566!important;opacity:1!important}
+.go-btn{background:#1F8F8D!important;color:#fff!important;box-shadow:0 6px 16px -4px rgba(31,143,141,.45)!important}
+.vlogo{width:clamp(96px,16%,160px)!important;opacity:1!important}
 </style>
 
 <div class="wrap">
@@ -126,7 +136,7 @@ html.emb .wrap{gap:8px}
         <svg class="arrow" id="arrow" viewBox="0 0 34 34"><path d="M5 3l0 22 6-5.5 4 9 4-1.8-4-8.6 8.2-.4z" fill="#fff" stroke="#1B2A30" stroke-width="2" stroke-linejoin="round"/></svg>
       </div>
     </div>
-    <img class="blogo" src="img/key-logo.png" alt="KEY Real Estate" width="120" height="17"><div class="veil" id="veil"><img class="vlogo" src="img/key-logo-white.png" alt="KEY Real Estate" width="220" height="31"><div class="ve">KOS Training</div><h2 id="veilH">Getting Started with KOS</h2><p id="veilP">Sign in to KOS for the first time. About 2 minutes.</p><div class="vrow"><button class="go-btn" id="veilGo">Start</button><span class="vs" id="veilS">Turn your sound on first</span></div></div>
+    <img class="blogo" src="img/key-logo.png" alt="KEY Real Estate" width="120" height="17"><div class="veil" id="veil"><img class="vlogo" src="img/key-logo.png" alt="KEY Real Estate" width="220" height="31"><div class="ve">KOS Training</div><h2 id="veilH">Getting Started with KOS</h2><p id="veilP">Sign in to KOS for the first time. About 2 minutes.</p><div class="vrow"><button class="go-btn" id="veilGo">Start</button><span class="vs" id="veilS">Turn your sound on first</span></div></div>
   </div>
 
   <div class="cap" aria-live="polite"><small id="capStep">Step 1</small><p id="capText">Press Start to begin.</p></div>
