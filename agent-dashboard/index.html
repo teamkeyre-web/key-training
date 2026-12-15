@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Agent Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<script>try{if(window.parent!==window)document.documentElement.classList.add("emb")}catch(e){document.documentElement.classList.add("emb")}</script>
+<style>
+:root{
+  --bg:#EEF2F3; --surface:#FFFFFF; --fg:#1C2528; --muted:#5C6A70; --line:#D5DEE1;
+  --accent:#1F8F8D; --accent-ink:#FFFFFF; --soft:#E1F0EE;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-head:"Space Grotesk","Inter",system-ui,sans-serif;
+  --screen:#DDEAE9;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12181A; --surface:#1B2326; --fg:#E7EEF0; --muted:#98A8AE; --line:#2B373B;
+    --accent:#4FC0B6; --accent-ink:#0B1B19; --soft:#1F3330; --screen:#27373A; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--font-head);font-size:1.35rem;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.top p{margin:0;color:var(--muted);font-size:.85rem}
+
+.box{position:relative;width:100%;aspect-ratio:2/1;border-radius:14px;overflow:hidden;background:var(--screen);
+  border:1px solid var(--line);box-shadow:0 10px 30px -14px rgba(20,40,45,.35)}
+.layer{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .95s cubic-bezier(.4,.1,.2,1),opacity .4s,filter .4s}
+.layer img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+#lMain{box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+#lModal .mi{position:absolute;left:0;top:0;width:100%;height:100%;display:none}
+#lModal{opacity:0;pointer-events:none;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 30px 80px rgba(0,0,0,.5)}
+.box[data-layer="modal"] #lModal,.box[data-layer="solo"] #lModal{opacity:1}
+.box[data-layer="modal"] #lMain{filter:brightness(.55)}
+.box[data-layer="solo"] #lMain{opacity:0}
+.noanim .layer,.noanim .ring,.noanim .tagl,.noanim .arrow{transition:none!important}
+
+.ring{position:absolute;z-index:6;border:3px solid #FFB547;border-radius:8px;box-shadow:0 0 0 9999px rgba(14,24,28,.4);pointer-events:none;opacity:0;
+  left:0;top:0;transition:left .95s cubic-bezier(.4,.1,.2,1),top .95s cubic-bezier(.4,.1,.2,1),width .95s cubic-bezier(.4,.1,.2,1),height .95s cubic-bezier(.4,.1,.2,1),opacity .3s}
+.ring.on{opacity:1;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{border-color:#FFD99A}}
+.tagl{position:absolute;z-index:8;background:#FFB547;color:#2A2113;font-weight:700;font-size:13px;padding:4px 11px;border-radius:8px;white-space:nowrap;
+  pointer-events:none;opacity:0;left:0;top:0;transition:left .95s cubic-bezier(.4,.1,.2,1),top .95s cubic-bezier(.4,.1,.2,1),opacity .3s}
+.tagl.on{opacity:1}
+.arrow{position:absolute;z-index:9;left:0;top:0;width:34px;height:34px;pointer-events:none;opacity:0;
+  transition:transform .95s cubic-bezier(.4,.1,.2,1),opacity .3s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.arrow.on{opacity:1}
+.ripple{position:absolute;z-index:8;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:3px solid #fff;opacity:0;pointer-events:none}
+.ripple.go{animation:rip .8s ease-out}
+@keyframes rip{from{opacity:.95;transform:scale(.4)}to{opacity:0;transform:scale(3.4)}}
+.veil{position:absolute;inset:0;z-index:11;background:radial-gradient(120% 90% at 85% 0%,#1B5A5E 0%,rgba(27,90,94,0) 55%),linear-gradient(160deg,#0F2F33 0%,#0E2427 55%,#101A1C 100%);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0;text-align:left;color:#fff;padding:clamp(18px,6%,56px)}
+.veil[hidden]{display:none!important}
+.veil .ve{font:700 clamp(.62rem,1.3vw,.8rem)/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#7FD3CB;margin:0 0 clamp(6px,1.4vw,14px)}
+.veil h2{font-family:var(--font-head);margin:0;font-size:clamp(1.5rem,5.6vw,3.3rem);line-height:1.08;max-width:14em;text-wrap:balance}
+.veil p{margin:clamp(6px,1.2vw,12px) 0 0;font-size:clamp(.78rem,1.9vw,1.1rem);opacity:.9;max-width:30em}
+.veil .vrow{display:flex;align-items:center;gap:clamp(10px,2vw,18px);margin-top:clamp(14px,3vw,28px);flex-wrap:wrap}
+.veil .vs{font-size:clamp(.72rem,1.5vw,.9rem);opacity:.8}
+.veil .vs[hidden]{display:none}
+.go-btn{box-shadow:0 6px 18px -6px rgba(255,181,71,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+.box.vplay{cursor:pointer}
+.pflash{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(16,26,28,.62);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;z-index:15}
+.pflash.on{animation:pfl .6s ease-out}
+@keyframes pfl{0%{opacity:.95;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
+.go-btn{border:0;border-radius:999px;padding:12px 28px;font:600 1rem var(--font-body);background:#FFB547;color:#2A2113;cursor:pointer}
+
+.cap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;min-height:96px;display:flex;flex-direction:column;gap:4px}
+.cap small{color:var(--accent);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.72rem}
+.cap p{margin:0;font-size:clamp(1rem,2.3vw,1.3rem);line-height:1.4;text-wrap:pretty;max-width:62ch}
+.cap p span{opacity:.55;transition:opacity .25s}
+.cap p span.cur{opacity:1}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chap{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.chap button{width:100%;text-align:left;font:500 .82rem var(--font-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.chap button span{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.75rem}
+.chap button.cur{border-color:var(--accent);background:var(--soft)}
+.chap button.done span{color:var(--accent)}
+.hint{color:var(--muted);font-size:.8rem;margin:0}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.layer,.ring,.tagl,.arrow{transition-duration:.01s}.ring.on{animation:none}}
+
+.stagebar{background:#2b3a3d;border-radius:14px;padding:12px 12px}
+.glass{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:44px;padding:10px 18px;flex-wrap:wrap}
+.b3{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(#2fa3a3,#157a7a);color:#fff;box-shadow:0 3px 0 #0d5656,0 6px 10px rgba(0,0,0,.35);display:inline-flex;align-items:center;justify-content:center;transition:transform .1s,box-shadow .1s;padding:0;flex:none}
+.b3:hover{filter:brightness(1.1)}
+.b3:active{transform:translateY(3px);box-shadow:0 0 0 #0d5656,0 2px 4px rgba(0,0,0,.35)}
+.b3.big{width:56px;height:56px;box-shadow:0 3px 0 #0d5656,0 0 18px rgba(47,163,163,.7)}
+.b3.big:active{box-shadow:0 0 0 #0d5656,0 0 10px rgba(47,163,163,.7)}
+.b3.sm{width:36px;height:36px}
+.gbar{flex:1;min-width:90px;height:10px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden;cursor:pointer;touch-action:none;position:relative}.gbar:hover{background:rgba(255,255,255,.32)}
+.gbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fa3a3,#7fe0d6);pointer-events:none}
+.gmini{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#e6f6f5;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+.gmini:hover{background:rgba(255,255,255,.24)}
+.gsel{font:500 .8rem var(--font-body);color:#e6f6f5;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:7px 10px;cursor:pointer}
+.gsel option{color:#222}
+.glass button:focus-visible,.glass select:focus-visible{outline:2px solid #7fe0d6;outline-offset:2px}
+
+/* compact when shown inside KOS */
+html.emb .top{display:none}
+html.emb body{padding-block:6px 10px}
+html.emb .wrap{gap:8px}
+.vlogo{position:absolute;left:clamp(18px,6%,56px);top:clamp(16px,5%,44px);width:clamp(120px,24%,230px);height:auto;opacity:.95}
+.blogo{position:absolute;right:10px;bottom:10px;opacity:.9;width:clamp(78px,13%,120px);height:auto;z-index:12;pointer-events:none;background:rgba(255,255,255,.82);padding:4px 7px;border-radius:7px;box-shadow:0 2px 8px -3px rgba(0,0,0,.3)}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Your Agent Dashboard</h1>
+    <p>About 3 minutes. Just watch and listen. The screens use sample data only.</p>
+  </div>
+
+  <div class="box" id="box" data-layer="main">
+    <div class="layer" id="lMain"><img src="img/main.webp" alt="KOS Agent Dashboard with sample data"></div>
+    <div class="layer" id="lModal"></div>
+    <div class="ring" id="ring"></div><div class="tagl" id="tagl"></div><div class="ripple" id="ripple"></div>
+    <svg class="arrow" id="arrow" viewBox="0 0 34 34"><path d="M5 3l0 22 6-5.5 4 9 4-1.8-4-8.6 8.2-.4z" fill="#fff" stroke="#1B2A30" stroke-width="2" stroke-linejoin="round"/></svg>
+    <img class="blogo" src="img/key-logo.png" alt="KEY Real Estate" width="120" height="17"><div class="veil" id="veil"><img class="vlogo" src="img/key-logo-white.png" alt="KEY Real Estate" width="220" height="31"><div class="ve">KOS Training</div><h2 id="veilH">Your Agent Dashboard</h2><p id="veilP">Learn your Agent Dashboard. Sample data only.</p><div class="vrow"><button class="go-btn" id="veilGo">Start</button><span class="vs" id="veilS">Turn your sound on first</span></div></div>
+  </div>
+
+  <div class="cap" aria-live="polite"><small id="capStep">Step 1</small><p id="capText">Press Start to begin.</p></div>
+  <div class="stagebar"><div class="glass"><button id="bBack" class="b3 sm" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="bPlay" class="b3 big play" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button><button id="bNext" class="b3 sm" aria-label="Next" title="Next"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button><div class="gbar" id="gbar" role="slider" aria-label="Position in the video. Click to jump back or forward." title="Click to jump"><i id="bar"></i></div><button id="bRestart" class="gmini" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8z"/></svg></button><button id="bMute" class="gmini" aria-pressed="false" aria-label="Voice" title="Voice on"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 9v6h4l5 4V5L8 9z"/></svg></button><select id="selSpeed" class="gsel" aria-label="Speed"><option value="0.9">Slower</option><option value="1" selected>Normal speed</option><option value="1.15">Faster</option></select></div></div>
+  <p class="hint">Tip: click the picture or press the space bar to play or pause. Left and right arrow keys move between steps. Use the step buttons below to replay any part.</p>
+  <ul class="chap" id="chap"></ul>
+</div>
+
+<script>
+const DATA = {"steps":[{"title":"Open your link","layer":"solo","dur":10.09,"sents":[{"s":"Open your Agent Dashboard link.","t":["url"],"tag":"Your link","at":0.0},{"s":"You see the KEY Real Estate sign in page.","t":["logo","title"],"tag":"Sign in page","at":2.01},{"s":"Press Sign in with Google.","t":["btn"],"tag":"Sign in with Google","at":4.53},{"s":"Use the same Google account as the email we sent this link to.","t":["sub"],"tag":"Same email as the link","at":6.15}],"img":"signin"},{"title":"Choose your account","layer":"solo","dur":7.76,"sents":[{"s":"A small window opens. Choose your Google account.","t":["heading"],"tag":"Google account","at":0.0},{"s":"Pick the email that got your link.","t":["acct"],"tag":"Your email","at":2.95},{"s":"If you do not see it, press Use another account.","t":["other"],"tag":"Use another account","at":4.87}],"img":"choose"},{"title":"Allow sign in","layer":"solo","dur":9.98,"sents":[{"s":"Google asks to share some info with the dashboard.","t":["intro"],"tag":"Share info","at":0.0},{"s":"It shares your name, your picture, and your email address.","t":["info"],"tag":"Name, picture, email","at":2.82},{"s":"This is normal. Press Continue.","t":["cont"],"tag":"Continue","at":5.93},{"s":"Cancel stops the sign in.","t":["cancel"],"tag":"Cancel","at":8.11}],"img":"allow"},{"title":"Your dashboard","layer":"main","dur":13.08,"sents":[{"s":"This is your Agent Dashboard.","t":[],"tag":"Agent Dashboard","at":0.0},{"s":"All the numbers in this video are sample numbers.","t":[],"tag":"Sample numbers","at":1.81},{"s":"Your name and your level are on the left.","t":["profile"],"tag":"You","at":4.55},{"s":"The cards at the top show your year so far.","t":["kpi"],"tag":"Your year so far","at":6.89},{"s":"The charts are in the middle.","t":["chartsrow"],"tag":"Charts","at":9.26},{"s":"Tips and breakdowns are at the bottom.","t":["bottomrow"],"tag":"Tips and breakdowns","at":10.8}]},{"title":"Set your goal","layer":"modal","dur":11.54,"sents":[{"s":"Now set your goal for 2027.","t":[],"tag":"Your 2027 goal","at":0.0},{"s":"A window asks for three numbers.","t":["g_inputs"],"tag":"Three numbers","at":2.69},{"s":"First, your deals goal.","t":["g_deals"],"tag":"Deals goal","at":4.67},{"s":"Next, your sales volume goal.","t":["g_vol"],"tag":"Sales volume goal","at":6.32},{"s":"Then, your commission goal.","t":["g_comm"],"tag":"Commission goal","at":8.35},{"s":"Press Save goal.","t":["g_save"],"tag":"Save goal","at":10.05}],"m":"goal"},{"title":"Goal and path","layer":"main","dur":18.01,"sents":[{"s":"After you save, your goal shows on the left.","t":["goalcard"],"tag":"Your goal","at":0.0},{"s":"Path to your goal does the math for you.","t":["pathcard"],"tag":"Path to your goal","at":2.5},{"s":"Pace is about how many deals you need each month.","t":["path_pace"],"tag":"Pace","at":4.59},{"s":"Each month shows the volume and commission you need.","t":["path_month"],"tag":"Each month","at":7.45},{"s":"What it takes shows about how many closed deals you need.","t":["path_takes"],"tag":"What it takes","at":10.35},{"s":"Milestones show the stars you earned for deals, volume, and years with KEY.","t":["milestones"],"tag":"Milestones","at":13.4}]},{"title":"This year cards","layer":"main","dur":15.64,"sents":[{"s":"Next, the cards for this year.","t":["label2026","kpi"],"tag":"This year","at":0.0},{"s":"Closed shows how many deals you closed.","t":["kpi_closed"],"tag":"Closed","at":1.86},{"s":"Volume shows your total sales volume.","t":["kpi_vol"],"tag":"Volume","at":4.03},{"s":"Net shows what you earned from sales, referrals, and show agent.","t":["kpi_net"],"tag":"Net","at":6.51},{"s":"Referrals and Show Agent have their own cards.","t":["kpi_ref","kpi_show"],"tag":"Referrals, Show Agent","at":10.27},{"s":"Tap a card to see the deals behind it.","t":["label2026"],"tag":"Tap a card","at":13.11}]},{"title":"The deals list","layer":"modal","dur":17.41,"sents":[{"s":"This list opens when you tap Closed.","t":[],"tag":"Closed deals list","at":0.0},{"s":"Each line is one deal.","t":["row1"],"tag":"One line = one deal","at":2.18},{"s":"You see the property, the side, and the closed date.","t":["h_prop","h_side","h_closed"],"tag":"Property, side, date","at":3.84},{"s":"Then the sale price, the volume, GCI, and your net.","t":["h_price","h_vol","h_gci","h_net"],"tag":"Price, volume, GCI, net","at":6.77},{"s":"A Co-List or Co-Buy is a shared deal, so it counts as half.","t":["row_half"],"tag":"Shared = half","at":10.03},{"s":"A rental shows as Rented.","t":["row_rental"],"tag":"Rental","at":13.77},{"s":"Press Close when you are done.","t":["close"],"tag":"Close","at":15.65}],"m":"closed"},{"title":"Deals right now","layer":"main","dur":17.58,"sents":[{"s":"Your deals right now shows what is open.","t":["nowrow"],"tag":"Your deals right now","at":0.0},{"s":"See how many deals are under contract, and their total value.","t":["now_uc","now_ucv"],"tag":"Under contract","at":2.35},{"s":"Next closing shows your next closing date and the property.","t":["now_next"],"tag":"Next closing","at":5.76},{"s":"Active listings counts your listings, including listing prep and coming soon.","t":["now_active"],"tag":"Active listings","at":9.18},{"s":"Created to UC shows the days from a new lead to a contract.","t":["now_speed"],"tag":"Created to UC","at":13.55}]},{"title":"Monthly production","layer":"main","dur":19.67,"sents":[{"s":"These two charts compare each month with last year.","t":["chartsrow"],"tag":"This year vs last year","at":0.0},{"s":"Gray bars are last year.","t":["plot_u"],"tag":"Gray = last year","at":2.77},{"s":"Colored bars are this year.","t":["plot_u"],"tag":"Color = this year","at":4.5},{"s":"The first chart counts closed units.","t":["chart_units"],"tag":"Closed units","at":6.23},{"s":"The second chart shows volume.","t":["chart_vol"],"tag":"Volume","at":8.37},{"s":"The label at the top right shows how you compare with last year.","t":["pill_u"],"tag":"Compared with last year","at":10.35},{"s":"A green arrow means higher than last year. A red arrow means lower.","t":["axis_u"],"tag":"Green = higher, red = lower","at":13.77},{"s":"Tap a month to see its deals.","t":["chart_units"],"tag":"Tap a month","at":17.69}]},{"title":"Plan your next moves","layer":"main","dur":21.99,"sents":[{"s":"The bottom row helps you plan.","t":["bottomrow"],"tag":"Plan your next moves","at":0.0},{"s":"What to do next gives you four short tips, based on your numbers.","t":["todo"],"tag":"What to do next","at":1.9},{"s":"Lead to contract counts your deals by the days from lead to contract.","t":["l2c"],"tag":"Lead to contract","at":5.4},{"s":"Below it, you see your average sale price, best month, listings share, and top town.","t":["l2c_kv"],"tag":"Quick facts","at":9.28},{"s":"Deal mix shows how many deals are buy side and list side.","t":["mix"],"tag":"Deal mix","at":14.17},{"s":"Coverage area shows the towns you work in, with a count and a percent.","t":["cov"],"tag":"Coverage area","at":17.63}]},{"title":"Overall, all years","layer":"main","dur":19.11,"sents":[{"s":"Last, Overall shows all your years together.","t":["overall_band"],"tag":"Overall","at":0.0},{"s":"See your total closed deals, volume, and net.","t":["overall_kpi"],"tag":"All years","at":2.63},{"s":"The Year by year chart has bars for deals, and a line for volume.","t":["yby_chart"],"tag":"Year by year","at":5.53},{"s":"Tap a year to see its deals.","t":["yby_hint"],"tag":"Tap a year","at":9.52},{"s":"The boxes at the bottom show your best year, your volume growth, and your average per deal.","t":["yby_call"],"tag":"Best year, growth, average","at":11.31},{"s":"That is your Agent Dashboard. Thanks for watching.","t":["yby"],"tag":"Thank you","at":16.16}]}],"R":{"main":{"header":{"x":0,"y":0,"w":1700,"h":38},"leftcol":{"x":17,"y":52,"w":168,"h":826.84375},"profile":{"x":17,"y":52,"w":168,"h":241},"goalcard":{"x":17,"y":305,"w":168,"h":153.1875},"pathcard":{"x":17,"y":470.1875,"w":168,"h":179.671875},"path_pace":{"x":29,"y":502.1875,"w":144,"h":14.296875},"path_month":{"x":29,"y":519.484375,"w":144,"h":28.59375},"path_takes":{"x":29,"y":551.078125,"w":144,"h":42.890625},"milestones":{"x":17,"y":661.859375,"w":168,"h":216.984375},"label2026":{"x":198,"y":54,"w":1487,"h":18},"kpi":{"x":198,"y":79,"w":1487,"h":74},"kpi_closed":{"x":198,"y":79,"w":289.390625,"h":74},"kpi_vol":{"x":497.390625,"y":79,"w":289.40625,"h":74},"kpi_net":{"x":796.796875,"y":79,"w":289.390625,"h":74},"kpi_ref":{"x":1096.1875,"y":79,"w":289.40625,"h":74},"kpi_show":{"x":1395.59375,"y":79,"w":289.40625,"h":74},"nowrow":{"x":198,"y":190,"w":1487,"h":104},"now_uc":{"x":198,"y":190,"w":237,"h":104},"now_ucv":{"x":445,"y":190,"w":237,"h":104},"now_next":{"x":692,"y":190,"w":237,"h":104},"now_active":{"x":939,"y":190,"w":237,"h":104},"now_speed":{"x":1198,"y":190,"w":237,"h":104},"chartsrow":{"x":198,"y":314,"w":1487,"h":354},"chart_units":{"x":198,"y":314,"w":738,"h":354},"pill_u":{"x":816.6875,"y":322.5,"w":106.3125,"h":23},"plot_u":{"x":211,"y":419,"w":712,"h":200},"axis_u":{"x":211,"y":621,"w":712,"h":46},"chart_vol":{"x":947,"y":314,"w":738,"h":354},"plot_v":{"x":960,"y":419,"w":712,"h":200},"axis_v":{"x":960,"y":621,"w":712,"h":46},"bottomrow":{"x":198,"y":683,"w":1487,"h":315},"todo":{"x":198,"y":683,"w":364,"h":315},"l2c":{"x":573,"y":683,"w":362,"h":315},"l2c_kv":{"x":586,"y":871,"w":336,"h":120},"mix":{"x":946,"y":683,"w":362,"h":315},"cov":{"x":1319,"y":683,"w":363,"h":315},"overall_band":{"x":198,"y":1018,"w":1487,"h":40},"overall_kpi":{"x":198,"y":1070,"w":1487,"h":74},"yby":{"x":198,"y":1156,"w":1487,"h":433},"yby_hint":{"x":418.140625,"y":1207,"w":125.28125,"h":17},"yby_chart":{"x":211,"y":1224,"w":1461,"h":300},"yby_call":{"x":199,"y":1524,"w":1485,"h":64}},"closed":{"modal":{"x":0,"y":0,"w":900,"h":843.5},"close":{"x":820.171875,"y":14,"w":65.828125,"h":27},"table":{"x":14,"y":51,"w":872,"h":774.5},"h_prop":{"x":14,"y":51,"w":232,"h":26},"h_side":{"x":246,"y":51,"w":86,"h":26},"h_closed":{"x":418,"y":51,"w":106,"h":26},"h_price":{"x":524,"y":51,"w":80,"h":26},"h_vol":{"x":604,"y":51,"w":70,"h":26},"h_gci":{"x":674,"y":51,"w":60,"h":26},"h_net":{"x":734,"y":51,"w":100,"h":26},"row1":{"x":14,"y":77,"w":872,"h":44},"row_half":{"x":14,"y":121,"w":872,"h":44},"row_rental":{"x":14,"y":253,"w":872,"h":44}},"goal":{"modal":{"x":0,"y":0,"w":414,"h":383},"g_inputs":{"x":20,"y":83,"w":374,"h":226},"g_deals":{"x":20,"y":107,"w":374,"h":42},"g_vol":{"x":20,"y":187,"w":374,"h":42},"g_comm":{"x":20,"y":267,"w":374,"h":42},"g_save":{"x":308.890625,"y":327,"w":85.109375,"h":38}},"signin":{"url":{"x":118,"y":54,"w":330,"h":26},"logo":{"x":745,"y":143,"w":205,"h":26},"title":{"x":750,"y":190,"w":195,"h":30},"sub":{"x":655,"y":228,"w":385,"h":42},"btn":{"x":706,"y":294,"w":282,"h":42}},"choose":{"heading":{"x":30,"y":170,"w":300,"h":50},"acct":{"x":30,"y":295,"w":550,"h":50},"other":{"x":30,"y":362,"w":550,"h":34}},"allow":{"intro":{"x":38,"y":290,"w":530,"h":55},"info":{"x":38,"y":355,"w":360,"h":120},"cont":{"x":316,"y":657,"w":266,"h":42},"cancel":{"x":40,"y":657,"w":265,"h":42}}},"sizes":{"main":[1700,1611],"goal":[414,383],"closed":[900,843.5],"signin":[1697,438],"choose":[609,904],"allow":[613,920]}};
+const STEPS = DATA.steps, R = DATA.R, SZ = DATA.sizes, MAIN = DATA.sizes.main;
+const $=id=>document.getElementById(id);
+const box=$('box'),ring=$('ring'),tagl=$('tagl'),arrow=$('arrow'),ripple=$('ripple'),veil=$('veil'),lMain=$('lMain'),lModal=$('lModal');
+const GAP=0.45;
+const offs=[]; let tot=0; STEPS.forEach(s=>{offs.push(tot);tot+=s.dur+GAP;});
+STEPS.forEach((s,i)=>{s.audio='audio/s'+String(i).padStart(2,'0')+'.mp3';});
+/* modal images, one per window */
+['goal','closed','signin','choose','allow'].forEach(k=>{const im=document.createElement('img');im.className='mi';im.dataset.k=k;im.src='img/'+k+'.webp';im.alt='KOS training screen';lModal.appendChild(im);});
+
+let idx=0, cueIdx=0, playing=false, muted=false, speed=1, tok=0, started=false, cur=null, timer=null, vOnly=false, vbase=0, vt0=0, endedFlag=false;
+
+function union(key,names){
+  const rects=R[key]; if(!rects||!names||!names.length) return null;
+  let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
+  names.forEach(k=>{ const r=rects[k]; if(!r) return; x1=Math.min(x1,r.x);y1=Math.min(y1,r.y);x2=Math.max(x2,r.x+r.w);y2=Math.max(y2,r.y+r.h); });
+  return x2<0?null:{x:x1,y:y1,w:x2-x1,h:y2-y1};
+}
+function place(el,tx,ty,sc){ el.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')'; }
+function layout(st,cs){
+  const layer=st.layer, bw=box.clientWidth, bh=box.clientHeight;
+  box.dataset.layer=layer;
+  const baseMain=bw/MAIN[0];
+  lMain.style.width=MAIN[0]+'px'; lMain.style.height=MAIN[1]+'px';
+  let key, I, base, r, zmax;
+  if(layer==='main'){
+    key='main'; I=MAIN; base=baseMain; zmax=2.6;
+  } else {
+    key = layer==='modal' ? st.m : st.img; I=SZ[key]; zmax=2.4;
+    lModal.style.width=I[0]+'px'; lModal.style.height=I[1]+'px';
+    document.querySelectorAll('#lModal .mi').forEach(e=>{e.style.display=(e.dataset.k===key)?'block':'none'});
+    base=Math.min((bh*0.95)/I[1],(bw*0.92)/I[0],1.7);
+    place(lMain,0,0,baseMain); /* dashboard stays at its top view behind the window */
+  }
+  r = cs.t && cs.t.length ? union(key,cs.t) : null;
+  let z=1, cx=I[0]/2, cy=I[1]/2;
+  if(layer==='main' && !r) cy=bh/(2*base); /* overview = top of the page */
+  if(r){
+    z=Math.max(1,Math.min(zmax, bw*0.6/(r.w*base), bh*0.5/(r.h*base)));
+    if(layer!=='main') z=Math.max(1,Math.min(z, 2.2/base));
+    cx=r.x+r.w/2; cy=r.y+r.h/2;
+  }
+  const sc=base*z; let tx=bw/2-cx*sc, ty=bh/2-cy*sc;
+  const iw=I[0]*sc, ih=I[1]*sc;
+  tx = iw>bw ? Math.min(0,Math.max(bw-iw,tx)) : (bw-iw)/2;
+  ty = ih>bh ? Math.min(0,Math.max(bh-ih,ty)) : (bh-ih)/2;
+  place(layer==='main'?lMain:lModal,tx,ty,sc);
+  if(!r){ ring.classList.remove('on'); tagl.classList.remove('on'); arrow.classList.remove('on'); return; }
+  const pad=5, rx=r.x*sc+tx-pad, ry=r.y*sc+ty-pad, rw=r.w*sc+pad*2, rh=r.h*sc+pad*2;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px'; ring.style.width=rw+'px'; ring.style.height=rh+'px'; ring.classList.add('on');
+  const ax=rx+Math.min(rw*0.62,170), ay=ry+Math.min(rh*0.7,60);
+  arrow.style.transform='translate('+(ax-5)+'px,'+(ay-3)+'px)'; arrow.classList.add('on');
+  if(cs.tag){
+    tagl.textContent=cs.tag;
+    const below=(ry+rh+44)<bh;
+    tagl.style.left=Math.max(8,Math.min(rx,bw-190))+'px';
+    tagl.style.top=(below? ry+rh+8 : Math.max(8,ry-36))+'px'; tagl.classList.add('on');
+  } else tagl.classList.remove('on');
+  clearTimeout(layout.t);
+  layout.t=setTimeout(()=>{ ripple.style.left=ax+'px'; ripple.style.top=ay+'px'; ripple.classList.remove('go'); void ripple.offsetWidth; ripple.classList.add('go'); },1000);
+}
+function cueFor(i,t){ const a=STEPS[i].sents; let c=0; for(let k=0;k<a.length;k++){ if(t>=a[k].at-0.02) c=k; } return c; }
+function applyCue(c){
+  cueIdx=c; const st=STEPS[idx];
+  document.querySelectorAll('#capText span').forEach((e,k)=>e.classList.toggle('cur',k===c));
+  layout(st,st.sents[c]);
+}
+function showStep(i,c){
+  const st=STEPS[i]; idx=i;
+  $('capStep').textContent='Step '+(i+1)+' of '+STEPS.length+' · '+st.title;
+  $('capText').innerHTML=st.sents.map(s=>'<span>'+s.s+'</span>').join(' ');
+  document.querySelectorAll('#chap button').forEach((b,k)=>{ b.classList.toggle('cur',k===i); b.classList.toggle('done',k<i); });
+  applyCue(c||0);
+}
+new ResizeObserver(()=>{ box.classList.add('noanim'); layout(STEPS[idx],STEPS[idx].sents[cueIdx]); setTimeout(()=>box.classList.remove('noanim'),60); }).observe(box);
+
+/* audio and clock */
+const cache={};
+function getAudio(i){ if(i<0||i>=STEPS.length) return null; if(!cache[i]){ const a=new Audio(STEPS[i].audio); a.preload='auto'; cache[i]=a; } return cache[i]; }
+function curT(){ if(!muted&&!vOnly&&cur) return cur.currentTime||0; return playing? vbase+(performance.now()-vt0)/1000*speed : vbase; }
+function stopAudio(){ clearTimeout(timer); if(cur){ cur.onended=null; cur.onerror=null; cur.pause(); cur=null; } }
+function done(my){
+  if(my!==tok||!playing||endedFlag) return; endedFlag=true;
+  timer=setTimeout(()=>{
+    if(my!==tok||!playing) return;
+    if(idx<STEPS.length-1) startStep(idx+1,0); else { playing=false; ui(); veilShow(true); }
+  },GAP*1000/speed);
+}
+function startStep(i,at){
+  stopAudio(); const my=++tok; endedFlag=false; at=at||0; vOnly=false; vbase=at; vt0=performance.now();
+  showStep(i,cueFor(i,at));
+  if(muted) return;
+  const a=getAudio(i); cur=a;
+  a.onended=()=>done(my);
+  a.onerror=()=>{ if(my===tok){ vOnly=true; vbase=at; vt0=performance.now(); } };
+  try{ a.currentTime=at; }catch(e){}
+  a.playbackRate=speed;
+  const p=a.play(); if(p&&p.catch) p.catch(()=>{ if(my===tok){ vOnly=true; vbase=at; vt0=performance.now(); } });
+  getAudio(i+1);
+}
+function pause(){ vbase=curT(); playing=false; tok++; clearTimeout(timer); if(cur) cur.pause(); ui(); }
+function resume(){
+  playing=true; ui();
+  const t=curT();
+  if(!muted && !vOnly && cur && !cur.ended && t>0.05 && t<STEPS[idx].dur-0.05){
+    const my=++tok; endedFlag=false; cur.onended=()=>done(my); cur.play().catch(()=>startStep(idx,t));
+  } else { startStep(idx, t>=STEPS[idx].dur-0.05?0:t); }
+}
+function go(i,auto){
+  stopAudio(); tok++; endedFlag=false; idx=Math.max(0,Math.min(STEPS.length-1,i)); veil.hidden=true; started=true; vbase=0;
+  if(auto){ playing=true; ui(); startStep(idx,0); } else { playing=false; ui(); showStep(idx,0); }
+}
+function veilShow(end){
+  $('veilH').textContent=end?'That is the end of this video':'Your Agent Dashboard';
+  $('veilP').textContent=end?'You can replay any part.':'Learn your Agent Dashboard. Sample data only.';
+  $('veilGo').textContent=end?'Watch again':'Start'; $('veilS').hidden=!!end; veil.hidden=false;
+}
+function ui(){ $('bPlay').innerHTML=playing?'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>':'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>'; $('bPlay').setAttribute('aria-label',playing?'Pause':'Play'); $('bPlay').title=playing?'Pause':'Play'; }
+$('veilGo').onclick=()=>go(0,true);
+/* click the picture to play or pause */
+(function(){
+  var bx=$('box'); bx.classList.add('vplay');
+  var fl=document.createElement('div'); fl.className='pflash'; bx.appendChild(fl);
+  var PL='<svg viewBox="0 0 24 24" width="34" height="34" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg>', PA='<svg viewBox="0 0 24 24" width="34" height="34" fill="#fff"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>';
+  bx.addEventListener('click',function(e){
+    if(!started||!veil.hidden) return;
+    if(e.target.closest&&e.target.closest('button,select,a,.gbar')) return;
+    if(playing){ pause(); fl.innerHTML=PA; } else { resume(); fl.innerHTML=PL; }
+    fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
+  });
+})();
+$('bPlay').onclick=()=>{ if(!started){ go(0,true); return; } if(playing) pause(); else resume(); };
+$('bNext').onclick=()=>go(Math.min(idx+1,STEPS.length-1),playing);
+$('bBack').onclick=()=>go(Math.max(idx-(curT()>2?0:1),0),playing);
+$('bRestart').onclick=()=>go(0,true);
+const ICON_ON='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 9v6h4l5 4V5L8 9z"/></svg>';
+const ICON_OFF='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+$('bMute').onclick=()=>{ const t=curT(); muted=!muted; $('bMute').innerHTML=muted?ICON_OFF:ICON_ON; $('bMute').title=muted?'Voice off (captions only)':'Voice on'; $('bMute').setAttribute('aria-pressed',muted);
+  if(playing) startStep(idx,t); else { stopAudio(); vbase=t; } };
+$('selSpeed').onchange=e=>{ speed=parseFloat(e.target.value); if(playing){ vbase=curT(); vt0=performance.now(); } if(cur) cur.playbackRate=speed; };
+document.addEventListener('keydown',e=>{
+  if(/SELECT|INPUT|BUTTON/.test(e.target.tagName)&&e.code==='Space') return;
+  if(e.code==='Space'){ e.preventDefault(); $('bPlay').click(); }
+  else if(e.code==='ArrowRight') $('bNext').click();
+  else if(e.code==='ArrowLeft') $('bBack').click();
+});
+STEPS.forEach((st,i)=>{ const li=document.createElement('li'),b=document.createElement('button');
+  b.innerHTML='<span>'+(i+1)+'</span>'+st.title; b.onclick=()=>go(i,true); li.appendChild(b); $('chap').appendChild(li); });
+
+/* one loop: switches the highlight with the voice, ends muted steps, moves the bar */
+setInterval(()=>{
+  if(!started) return;
+  const t=curT();
+  const c=cueFor(idx,t); if(c!==cueIdx) applyCue(c);
+  if(playing && (muted||vOnly) && t>=STEPS[idx].dur-0.02) done(tok);
+  if(!gdown){ const tt=Math.min(tot,(offs[idx]||0)+Math.min(t,STEPS[idx].dur)); $('bar').style.width=Math.min(100,tt/tot*100)+'%'; }
+},100);
+
+/* one continuous seek bar for the whole video */
+const gb=$('gbar'); let gdown=false;
+function fracOf(ev){ const r=gb.getBoundingClientRect(); return Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)); }
+function apply(f){
+  if(!started) return;
+  const t=f*tot; let i=0; while(i<STEPS.length-1&&t>=offs[i+1]) i++;
+  const within=Math.max(0,Math.min(t-offs[i],STEPS[i].dur-0.1));
+  if(playing){ startStep(i,within); } else { stopAudio(); vbase=within; showStep(i,cueFor(i,within)); const a=getAudio(i); if(a&&!muted){ cur=a; try{a.currentTime=within;}catch(e){} } }
+}
+gb.addEventListener('pointerdown',e=>{ if(!started) return; gdown=true; try{gb.setPointerCapture(e.pointerId);}catch(_){} $('bar').style.width=(fracOf(e)*100)+'%'; });
+gb.addEventListener('pointermove',e=>{ if(!gdown) return; $('bar').style.width=(fracOf(e)*100)+'%'; });
+gb.addEventListener('pointerup',e=>{ if(!gdown) return; gdown=false; apply(fracOf(e)); });
+gb.addEventListener('pointercancel',()=>{ gdown=false; });
+
+/* KOS bridge: report progress to the parent page and resume from a saved time */
+(function(){
+  var ID=(location.pathname.replace(/\/+$/,'').split('/').pop()||'video'), resume=null, lastSent=-1;
+  window.addEventListener('message',function(e){ var d=e.data; if(d&&d.kosSeek>0) resume=d.kosSeek; });
+  function nowT(){ return Math.min(tot,(offs[idx]||0)+Math.min(curT(),STEPS[idx].dur)); }
+  setInterval(function(){ if(resume!=null&&started){ var f=Math.min(0.995,resume/tot); resume=null; apply(f); } },300);
+  setInterval(function(){ if(!window.parent||window.parent===window) return;
+    if(!started){ try{ window.parent.postMessage({kosVt:1,id:ID,h:document.documentElement.scrollHeight},'*'); }catch(_){} return; }
+    var t=nowT(); if(Math.abs(t-lastSent)<0.5) return; lastSent=t;
+    try{ window.parent.postMessage({kosVt:1,id:ID,t:Math.round(t*10)/10,tot:Math.round(tot*10)/10,ended:t>=tot-1.6,h:document.documentElement.scrollHeight},'*'); }catch(_){} },2000);
+  try{ window.parent.postMessage({kosVt:1,id:ID,ready:1,tot:Math.round(tot*10)/10,h:document.documentElement.scrollHeight},'*'); }catch(_){}
+})();
+box.classList.add('noanim'); showStep(0,0); setTimeout(()=>box.classList.remove('noanim'),80);
+</script>
+</body></html>
