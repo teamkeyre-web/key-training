@@ -1,329 +1,163 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Your Agent Dashboard</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <script>try{if(window.parent!==window)document.documentElement.classList.add("emb")}catch(e){document.documentElement.classList.add("emb")}</script>
 <style>
-:root{
-  --bg:#EEF2F3; --surface:#FFFFFF; --fg:#1C2528; --muted:#5C6A70; --line:#D5DEE1;
-  --accent:#1F8F8D; --accent-ink:#FFFFFF; --soft:#E1F0EE;
-  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-head:"Space Grotesk","Inter",system-ui,sans-serif;
-  --screen:#DDEAE9;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#12181A; --surface:#1B2326; --fg:#E7EEF0; --muted:#98A8AE; --line:#2B373B;
-    --accent:#4FC0B6; --accent-ink:#0B1B19; --soft:#1F3330; --screen:#27373A; color-scheme:dark;
-  }
-}
+:root{--bg:#EEF2F3;--surface:#fff;--fg:#343433;--muted:#5C6A70;--line:#D5DEE1;--accent:#1F8F8D;--soft:#E1F0EE;--font-body:"Inter",system-ui,sans-serif;--font-head:"Space Grotesk","Inter",sans-serif;--kos:"Source Sans 3","Inter",system-ui,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;
-  padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;padding:20px 16px 32px}
 .wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-family:var(--font-head);font-size:1.35rem;margin:0;text-wrap:balance;letter-spacing:-.01em}
-.top p{margin:0;color:var(--muted);font-size:.85rem}
-
-.box{position:relative;width:100%;aspect-ratio:2/1;border-radius:14px;overflow:hidden;background:var(--screen);
-  border:1px solid var(--line);box-shadow:0 10px 30px -14px rgba(20,40,45,.35)}
-.layer{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .95s cubic-bezier(.4,.1,.2,1),opacity .4s,filter .4s}
-.layer img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
-#lMain{box-shadow:0 0 0 1px rgba(0,0,0,.08)}
-#lModal .mi{position:absolute;left:0;top:0;width:100%;height:100%;display:none}
-#lModal{opacity:0;pointer-events:none;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 30px 80px rgba(0,0,0,.5)}
-.box[data-layer="modal"] #lModal,.box[data-layer="solo"] #lModal{opacity:1}
-.box[data-layer="modal"] #lMain{filter:brightness(.55)}
-.box[data-layer="solo"] #lMain{opacity:0}
-.noanim .layer,.noanim .ring,.noanim .tagl,.noanim .arrow{transition:none!important}
-
-.ring{position:absolute;z-index:6;border:3px solid #FFB547;border-radius:8px;box-shadow:0 0 0 9999px rgba(14,24,28,.4);pointer-events:none;opacity:0;
-  left:0;top:0;transition:left .95s cubic-bezier(.4,.1,.2,1),top .95s cubic-bezier(.4,.1,.2,1),width .95s cubic-bezier(.4,.1,.2,1),height .95s cubic-bezier(.4,.1,.2,1),opacity .3s}
-.ring.on{opacity:1;animation:pulse 1.8s ease-in-out infinite}
-@keyframes pulse{50%{border-color:#FFD99A}}
-.tagl{position:absolute;z-index:8;background:#FFB547;color:#2A2113;font-weight:700;font-size:13px;padding:4px 11px;border-radius:8px;white-space:nowrap;
-  pointer-events:none;opacity:0;left:0;top:0;transition:left .95s cubic-bezier(.4,.1,.2,1),top .95s cubic-bezier(.4,.1,.2,1),opacity .3s}
-.tagl.on{opacity:1}
-.arrow{position:absolute;z-index:9;left:0;top:0;width:34px;height:34px;pointer-events:none;opacity:0;
-  transition:transform .95s cubic-bezier(.4,.1,.2,1),opacity .3s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
-.arrow.on{opacity:1}
-.ripple{position:absolute;z-index:8;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:3px solid #fff;opacity:0;pointer-events:none}
-.ripple.go{animation:rip .8s ease-out}
-@keyframes rip{from{opacity:.95;transform:scale(.4)}to{opacity:0;transform:scale(3.4)}}
-.veil{position:absolute;inset:0;z-index:11;background:radial-gradient(120% 90% at 85% 0%,#1B5A5E 0%,rgba(27,90,94,0) 55%),linear-gradient(160deg,#0F2F33 0%,#0E2427 55%,#101A1C 100%);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0;text-align:left;color:#fff;padding:clamp(18px,6%,56px)}
+h1{font-family:var(--font-head);font-size:1.35rem;margin:0}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}.top p{margin:0;color:var(--muted);font-size:.85rem}
+.box{position:relative;width:100%;aspect-ratio:2/1;border-radius:14px;overflow:hidden;background:#dfe9e8;border:1px solid var(--line);box-shadow:0 10px 30px -14px rgba(20,40,45,.35)}
+.scene{position:absolute;left:0;top:0;width:1600px;height:800px;transform-origin:0 0;transition:transform .95s cubic-bezier(.4,.1,.2,1),opacity .4s;opacity:0;pointer-events:none;overflow:hidden;background:#fff;font-family:var(--kos);color:#2a3338}
+.scene.on{opacity:1}
+.noanim .scene,.noanim .ring,.noanim .tagl,.noanim .arrow{transition:none!important}
+.ring{position:absolute;z-index:6;border:3px solid #FFB547;border-radius:8px;box-shadow:0 0 0 9999px rgba(14,24,28,.4);pointer-events:none;opacity:0;left:0;top:0;transition:left .95s cubic-bezier(.4,.1,.2,1),top .95s cubic-bezier(.4,.1,.2,1),width .95s cubic-bezier(.4,.1,.2,1),height .95s cubic-bezier(.4,.1,.2,1),opacity .3s}
+.ring.on{opacity:1;animation:pulse 1.8s ease-in-out infinite}@keyframes pulse{50%{border-color:#FFD99A}}
+.tagl{position:absolute;z-index:8;background:#FFB547;color:#2A2113;font-weight:700;font-size:13px;padding:4px 11px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;left:0;top:0;transition:left .95s cubic-bezier(.4,.1,.2,1),top .95s cubic-bezier(.4,.1,.2,1),opacity .3s}.tagl.on{opacity:1}
+.arrow{position:absolute;z-index:9;left:0;top:0;width:34px;height:34px;pointer-events:none;opacity:0;transition:transform .95s cubic-bezier(.4,.1,.2,1),opacity .3s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}.arrow.on{opacity:1}
+.veil{position:absolute;inset:0;z-index:20;background:radial-gradient(120% 90% at 85% 0%,#1B5A5E 0%,rgba(27,90,94,0) 55%),linear-gradient(160deg,#0F2F33 0%,#0E2427 55%,#101A1C 100%);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;color:#fff;padding:clamp(18px,6%,56px)}
 .veil[hidden]{display:none!important}
+.vlogo{position:absolute;left:clamp(18px,6%,56px);top:clamp(16px,5%,44px);width:clamp(120px,24%,230px);height:auto;opacity:.95}
 .veil .ve{font:700 clamp(.62rem,1.3vw,.8rem)/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#7FD3CB;margin:0 0 clamp(6px,1.4vw,14px)}
 .veil h2{font-family:var(--font-head);margin:0;font-size:clamp(1.5rem,5.6vw,3.3rem);line-height:1.08;max-width:14em;text-wrap:balance}
 .veil p{margin:clamp(6px,1.2vw,12px) 0 0;font-size:clamp(.78rem,1.9vw,1.1rem);opacity:.9;max-width:30em}
-.veil .vrow{display:flex;align-items:center;gap:clamp(10px,2vw,18px);margin-top:clamp(14px,3vw,28px);flex-wrap:wrap}
-.veil .vs{font-size:clamp(.72rem,1.5vw,.9rem);opacity:.8}
-.veil .vs[hidden]{display:none}
-.go-btn{box-shadow:0 6px 18px -6px rgba(255,181,71,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+.vrow{display:flex;align-items:center;gap:clamp(10px,2vw,18px);margin-top:clamp(14px,3vw,28px);flex-wrap:wrap}.vs{font-size:clamp(.72rem,1.5vw,.9rem);opacity:.8}.vs[hidden]{display:none}
+.go-btn{border:0;border-radius:999px;padding:12px 28px;font:600 1rem var(--font-body);background:#FF9A3D;color:#2A1A08;cursor:pointer;box-shadow:0 6px 18px -6px rgba(255,154,61,.6),inset 0 1px 0 rgba(255,255,255,.35)}
 .box.vplay{cursor:pointer}
-.pflash{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(16,26,28,.62);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;z-index:15}
-.pflash.on{animation:pfl .6s ease-out}
-@keyframes pfl{0%{opacity:.95;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
-.go-btn{border:0;border-radius:999px;padding:12px 28px;font:600 1rem var(--font-body);background:#FFB547;color:#2A2113;cursor:pointer}
-
+.pflash{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(16,26,28,.62);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;z-index:15}.pflash.on{animation:pfl .6s ease-out}@keyframes pfl{0%{opacity:.95;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
+.blogo{position:absolute;right:10px;bottom:10px;opacity:.92;width:clamp(78px,13%,120px);height:auto;z-index:12;pointer-events:none;background:rgba(255,255,255,.85);padding:4px 7px;border-radius:7px;box-shadow:0 2px 8px -3px rgba(0,0,0,.3)}
 .cap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;min-height:96px;display:flex;flex-direction:column;gap:4px}
 .cap small{color:var(--accent);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.72rem}
 .cap p{margin:0;font-size:clamp(1rem,2.3vw,1.3rem);line-height:1.4;text-wrap:pretty;max-width:62ch}
-.cap p span{opacity:.55;transition:opacity .25s}
-.cap p span.cur{opacity:1}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chap{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin:0;padding:0;list-style:none}
-.chap button{width:100%;text-align:left;font:500 .82rem var(--font-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
-.chap button span{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.75rem}
-.chap button.cur{border-color:var(--accent);background:var(--soft)}
-.chap button.done span{color:var(--accent)}
-.hint{color:var(--muted);font-size:.8rem;margin:0}
-button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (prefers-reduced-motion: reduce){.layer,.ring,.tagl,.arrow{transition-duration:.01s}.ring.on{animation:none}}
-
-.stagebar{background:#2b3a3d;border-radius:14px;padding:12px 12px}
+.stagebar{background:#2b3a3d;border-radius:14px;padding:12px}
 .glass{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:44px;padding:10px 18px;flex-wrap:wrap}
-.b3{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(#2fa3a3,#157a7a);color:#fff;box-shadow:0 3px 0 #0d5656,0 6px 10px rgba(0,0,0,.35);display:inline-flex;align-items:center;justify-content:center;transition:transform .1s,box-shadow .1s;padding:0;flex:none}
-.b3:hover{filter:brightness(1.1)}
-.b3:active{transform:translateY(3px);box-shadow:0 0 0 #0d5656,0 2px 4px rgba(0,0,0,.35)}
-.b3.big{width:56px;height:56px;box-shadow:0 3px 0 #0d5656,0 0 18px rgba(47,163,163,.7)}
-.b3.big:active{box-shadow:0 0 0 #0d5656,0 0 10px rgba(47,163,163,.7)}
-.b3.sm{width:36px;height:36px}
-.gbar{flex:1;min-width:90px;height:10px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden;cursor:pointer;touch-action:none;position:relative}.gbar:hover{background:rgba(255,255,255,.32)}
-.gbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fa3a3,#7fe0d6);pointer-events:none}
-.gmini{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#e6f6f5;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
-.gmini:hover{background:rgba(255,255,255,.24)}
-.gsel{font:500 .8rem var(--font-body);color:#e6f6f5;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:7px 10px;cursor:pointer}
-.gsel option{color:#222}
-.glass button:focus-visible,.glass select:focus-visible{outline:2px solid #7fe0d6;outline-offset:2px}
+.b3{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(#2fa3a3,#157a7a);color:#fff;box-shadow:0 3px 0 #0d5656,0 6px 10px rgba(0,0,0,.35);display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+.b3:active{transform:translateY(3px);box-shadow:0 0 0 #0d5656}.b3.big{width:56px;height:56px}.b3.sm{width:36px;height:36px}
+.tm{color:#fff;font:700 .82rem var(--font-body);white-space:nowrap;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.12);padding:3px 8px;border-radius:8px}
+#lbl,#chap,.hint{display:none!important}
+.lbl{color:#e6f6f5;font:600 .82rem var(--font-body);white-space:nowrap;min-width:84px}
+.gbar{flex:1;min-width:90px;height:10px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden;cursor:pointer;touch-action:none}.gbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fa3a3,#7fe0d6);pointer-events:none}
+.gmini{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#e6f6f5;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.gsel{font:500 .8rem var(--font-body);color:#e6f6f5;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:7px 10px}.gsel option{color:#222}
+button:focus-visible,select:focus-visible{outline:2px solid #7fe0d6;outline-offset:2px}
+.hint{color:var(--muted);font-size:.8rem;margin:0}
+.chap{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.chap button{width:100%;text-align:left;font:500 .82rem var(--font-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.chap button span{color:var(--muted);font-size:.75rem}.chap button.cur{border-color:var(--accent);background:var(--soft)}.chap button.done span{color:var(--accent)}
+html.emb .top,html.emb .hint{display:none}html.emb body{padding:6px 10px}html.emb .wrap{gap:8px}
+@media (prefers-reduced-motion:reduce){.scene,.ring,.tagl,.arrow{transition-duration:.01s}.ring.on{animation:none}}
 
-/* compact when shown inside KOS */
-html.emb .top{display:none}
-html.emb body{padding-block:6px 10px}
-html.emb .wrap{gap:8px}
-.vlogo{position:absolute;left:clamp(18px,6%,56px);top:clamp(16px,5%,44px);width:clamp(120px,24%,230px);height:auto;opacity:.95}
-.blogo{position:absolute;right:10px;bottom:10px;opacity:.9;width:clamp(78px,13%,120px);height:auto;z-index:12;pointer-events:none;background:rgba(255,255,255,.82);padding:4px 7px;border-radius:7px;box-shadow:0 2px 8px -3px rgba(0,0,0,.3)}
-/* light KEY start screen */
+
+.tw{opacity:0;transform:translateY(14px);display:inline-block}
+.scene.on .tw{animation:twin .9s ease forwards}
+.scene.on .tw[data-d="1"]{animation-delay:.15s}.scene.on .tw[data-d="2"]{animation-delay:.75s}.scene.on .tw[data-d="3"]{animation-delay:1.5s}
+@keyframes twin{to{opacity:1;transform:none}}
+.irow{transition:opacity .6s,transform .6s}.irow.hide{opacity:0;transform:translateY(12px)}
 .veil{background:linear-gradient(135deg,#fff 0%,#f4faf9 55%,#e3f2f1 100%)!important;color:#343433!important}
 .veil::before{content:"";position:absolute;right:-8%;top:-18%;width:55%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(31,143,141,.16),rgba(31,143,141,0) 70%);pointer-events:none}
 .veil::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:linear-gradient(90deg,#1F8F8D,#343433)}
-.veil .ve{color:#1F8F8D!important}
-.veil h2{color:#343433!important}
-.veil p{color:#5d6566!important;opacity:1!important}
-.veil .vs{color:#5d6566!important;opacity:1!important}
+.veil .ve{color:#1F8F8D!important}.veil h2{color:#343433!important}.veil p{color:#5d6566!important;opacity:1!important}.veil .vs{color:#5d6566!important;opacity:1!important}
 .go-btn{background:#1F8F8D!important;color:#fff!important;box-shadow:0 6px 16px -4px rgba(31,143,141,.45)!important}
 .vlogo{width:clamp(120px,24%,230px)!important;opacity:1!important}
-.tm{color:#fff;font:700 .82rem var(--font-body);white-space:nowrap;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.12);padding:3px 8px;border-radius:8px}
-</style></head>
-<body>
-<div class="wrap">
-  <div class="top">
-    <h1>Your Agent Dashboard</h1>
-    <p>About 4 minutes. Just watch and listen. The screens use sample data only.</p>
-  </div>
-
-  <div class="box" id="box" data-layer="main">
-    <div class="layer" id="lMain"><img src="img/main.webp" alt="KOS Agent Dashboard with sample data"></div>
-    <div class="layer" id="lModal"></div>
-    <div class="ring" id="ring"></div><div class="tagl" id="tagl"></div><div class="ripple" id="ripple"></div>
-    <svg class="arrow" id="arrow" viewBox="0 0 34 34"><path d="M5 3l0 22 6-5.5 4 9 4-1.8-4-8.6 8.2-.4z" fill="#fff" stroke="#1B2A30" stroke-width="2" stroke-linejoin="round"/></svg>
-    <img class="blogo" src="img/key-logo.png" alt="KEY Real Estate" width="120" height="17"><div class="veil" id="veil"><img class="vlogo" src="img/key-logo.png" alt="KEY Real Estate" width="220" height="31"><div class="ve">KOS Training</div><h2 id="veilH">Your Agent Dashboard</h2><p id="veilP">Learn your Agent Dashboard. Sample data only.</p><div class="vrow"><button class="go-btn" id="veilGo">Start</button><span class="vs" id="veilS">Turn your sound on first</span></div></div>
-  </div>
-
-  <div class="cap" aria-live="polite"><small id="capStep">Step 1</small><p id="capText">Press Start to begin.</p></div>
-  <div class="stagebar"><div class="glass"><button id="bBack" class="b3 sm" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button><button id="bPlay" class="b3 big play" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button><button id="bNext" class="b3 sm" aria-label="Next" title="Next"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button><span class="tm" id="tm">0:00</span><div class="gbar" id="gbar" role="slider" aria-label="Position in the video. Click to jump back or forward." title="Click to jump"><i id="bar"></i></div><span class="tm" id="tt">0:00</span><button id="bRestart" class="gmini" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8z"/></svg></button><button id="bMute" class="gmini" aria-pressed="false" aria-label="Voice" title="Voice on"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 9v6h4l5 4V5L8 9z"/></svg></button><select id="selSpeed" class="gsel" aria-label="Speed"><option value="0.9">Slower</option><option value="1" selected>Normal speed</option><option value="1.15">Faster</option></select></div></div>
-  <p class="hint">Tip: click the picture or press the space bar to play or pause. Left and right arrow keys move between steps. Use the step buttons below to replay any part.</p>
-  <ul class="chap" id="chap"></ul>
-</div>
-
+</style></head><body><div class="wrap">
+<div class="top"><h1>Agent Dashboard</h1><p>Just watch and listen. The screens are real. Names and addresses are samples.</p></div>
+<div class="box" id="box"><div id="scenes"></div>
+<div class="ring" id="ring"></div><div class="tagl" id="tagl"></div>
+<svg class="arrow" id="arrow" viewBox="0 0 34 34"><path d="M5 3l0 22 6-5.5 4 9 4-1.8-4-8.6 8.2-.4z" fill="#fff" stroke="#1B2A30" stroke-width="2" stroke-linejoin="round"/></svg>
+<img class="blogo" src="img/key-logo.png?v=1" alt="KEY Real Estate" width="120" height="17">
+<div class="veil" id="veil"><img class="vlogo" src="img/key-logo.png?v=1" alt="KEY Real Estate"><div class="ve">KOS Training</div><h2 id="veilH">Agent Dashboard</h2><p id="veilP">What is on your dashboard, and how to use it. About 4:30 long.</p><div class="vrow"><button class="go-btn" id="veilGo">Start</button><span class="vs" id="veilS">Turn your sound on first</span></div></div></div>
+<div class="cap" aria-live="polite"><small id="capStep">Step 1</small><p id="capText">Press Start to begin.</p></div>
+<div class="stagebar"><div class="glass">
+<button id="bBack" class="b3 sm" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+<button id="bPlay" class="b3 big" aria-label="Play" title="Play"></button>
+<button id="bNext" class="b3 sm" aria-label="Next" title="Next"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
+<span class="lbl" id="lbl">Step 1 of 12</span>
+<span class="tm" id="tm">0:00</span><div class="gbar" id="gbar" role="slider" aria-label="Seek bar for the whole video" title="Click to jump anywhere"><i id="bar"></i></div><span class="tm" id="tt">0:00</span>
+<button id="bRestart" class="gmini" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8z"/></svg></button>
+<button id="bMute" class="gmini" aria-pressed="false" aria-label="Voice" title="Voice on"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/></svg></button>
+<select id="selSpeed" class="gsel" aria-label="Speed"><option value="0.9">Slower</option><option value="1" selected>Normal speed</option><option value="1.15">Faster</option></select>
+</div></div>
+<p class="hint">Tip: space bar plays or pauses. Left and right arrow keys move between steps. Click the picture to play or pause. Use the step buttons below to replay any part.</p>
+<ul class="chap" id="chap"></ul></div>
 <script>
-const DATA = {"steps":[{"title":"Welcome","layer":"solo","dur":29.14,"sents":[{"s":"Welcome to your new Agent Dashboard!","t":["title"],"tag":"Welcome","at":0.0},{"s":"This is the new dashboard for every agent on Team KEY. From now on, this is where you see your numbers.","t":["laptop"],"tag":"Your new dashboard","at":2.2},{"s":"It shows your year so far: your closed deals, your sales volume, and what you earned.","t":["c_year"],"tag":"Your year","at":7.96},{"s":"It shows your deals right now, like what is under contract and your next closing.","t":["c_now"],"tag":"Deals right now","at":12.61},{"s":"It shows your production month by month, compared with last year.","t":["c_month"],"tag":"Month by month","at":16.88},{"s":"You can set a goal, and it shows the path to reach it.","t":["c_goal"],"tag":"Your goal","at":20.42},{"s":"It also gives you tips on what to do next.","t":["c_tips"],"tag":"Tips","at":23.43},{"s":"Now, let's see how to sign in and open your dashboard.","t":[],"tag":"How to sign in","at":26.01}],"img":"welcome"},{"title":"Open your link","layer":"solo","dur":10.09,"sents":[{"s":"Open your Agent Dashboard link.","t":["url"],"tag":"Your link","at":0.0},{"s":"You see the KEY Real Estate sign in page.","t":["logo","title"],"tag":"Sign in page","at":2.01},{"s":"Press Sign in with Google.","t":["btn"],"tag":"Sign in with Google","at":4.53},{"s":"Use the same Google account as the email we sent this link to.","t":["sub"],"tag":"Same email as the link","at":6.15}],"img":"signin"},{"title":"Choose your account","layer":"solo","dur":7.76,"sents":[{"s":"A small window opens. Choose your Google account.","t":["heading"],"tag":"Google account","at":0.0},{"s":"Pick the email that got your link.","t":["acct"],"tag":"Your email","at":2.95},{"s":"If you do not see it, press Use another account.","t":["other"],"tag":"Use another account","at":4.87}],"img":"choose"},{"title":"Allow sign in","layer":"solo","dur":9.98,"sents":[{"s":"Google asks to share some info with the dashboard.","t":["intro"],"tag":"Share info","at":0.0},{"s":"It shares your name, your picture, and your email address.","t":["info"],"tag":"Name, picture, email","at":2.82},{"s":"This is normal. Press Continue.","t":["cont"],"tag":"Continue","at":5.93},{"s":"Cancel stops the sign in.","t":["cancel"],"tag":"Cancel","at":8.11}],"img":"allow"},{"title":"Your dashboard","layer":"main","dur":13.08,"sents":[{"s":"This is your Agent Dashboard.","t":[],"tag":"Agent Dashboard","at":0.0},{"s":"All the numbers in this video are sample numbers.","t":[],"tag":"Sample numbers","at":1.81},{"s":"Your name and your level are on the left.","t":["profile"],"tag":"You","at":4.55},{"s":"The cards at the top show your year so far.","t":["kpi"],"tag":"Your year so far","at":6.89},{"s":"The charts are in the middle.","t":["chartsrow"],"tag":"Charts","at":9.26},{"s":"Tips and breakdowns are at the bottom.","t":["bottomrow"],"tag":"Tips and breakdowns","at":10.8}]},{"title":"Set your goal","layer":"modal","dur":11.54,"sents":[{"s":"Now set your goal for 2027.","t":[],"tag":"Your 2027 goal","at":0.0},{"s":"A window asks for three numbers.","t":["g_inputs"],"tag":"Three numbers","at":2.69},{"s":"First, your deals goal.","t":["g_deals"],"tag":"Deals goal","at":4.67},{"s":"Next, your sales volume goal.","t":["g_vol"],"tag":"Sales volume goal","at":6.32},{"s":"Then, your commission goal.","t":["g_comm"],"tag":"Commission goal","at":8.35},{"s":"Press Save goal.","t":["g_save"],"tag":"Save goal","at":10.05}],"m":"goal"},{"title":"Goal and path","layer":"main","dur":18.01,"sents":[{"s":"After you save, your goal shows on the left.","t":["goalcard"],"tag":"Your goal","at":0.0},{"s":"Path to your goal does the math for you.","t":["pathcard"],"tag":"Path to your goal","at":2.5},{"s":"Pace is about how many deals you need each month.","t":["path_pace"],"tag":"Pace","at":4.59},{"s":"Each month shows the volume and commission you need.","t":["path_month"],"tag":"Each month","at":7.45},{"s":"What it takes shows about how many closed deals you need.","t":["path_takes"],"tag":"What it takes","at":10.35},{"s":"Milestones show the stars you earned for deals, volume, and years with KEY.","t":["milestones"],"tag":"Milestones","at":13.4}]},{"title":"This year cards","layer":"main","dur":19.37,"sents":[{"s":"Next, the cards for this year.","t":["kpi"],"tag":"This year","at":0.0},{"s":"Closed shows how many deals you closed. Sales and rentals are both included.","t":["kpi_closed"],"tag":"Closed: sales + rentals","at":1.86},{"s":"Volume shows your total sales volume.","t":["kpi_vol"],"tag":"Volume","at":6.47},{"s":"Net shows what you earned from sales, referrals, and show agent.","t":["kpi_net"],"tag":"Net","at":8.94},{"s":"Referrals and Show Agent have their own cards.","t":["kpi_ref","kpi_show"],"tag":"Referrals, Show Agent","at":12.7},{"s":"Tap a card to see the deals behind it. Try the Closed card.","t":["kpi_closed"],"tag":"Tap a card","at":15.54}]},{"title":"The deals list","layer":"modal","dur":21.68,"sents":[{"s":"This list opens when you tap Closed.","t":[],"tag":"Closed deals list","at":0.0},{"s":"Each line is one deal.","t":["row1"],"tag":"One line = one deal","at":2.18},{"s":"The first column is the property address.","t":["col_prop"],"tag":"Property address","at":3.84},{"s":"Then you see the side and the closed date.","t":["h_side","h_closed"],"tag":"Side, date","at":6.32},{"s":"Then the sale price, the volume, GCI, and your net.","t":["h_price","h_vol","h_gci","h_net"],"tag":"Price, volume, GCI, net","at":8.71},{"s":"A Co-List or Co-Buy is a shared deal, so it counts as half.","t":["row_half"],"tag":"Shared = half","at":11.97},{"s":"Every deal you closed this year is in this list, sales and rentals together.","t":["table"],"tag":"All your closed deals","at":15.71},{"s":"Press Close when you are done.","t":["close"],"tag":"Close","at":19.91}],"m":"closed"},{"title":"Deals right now","layer":"main","dur":17.58,"sents":[{"s":"Your deals right now shows what is open.","t":["nowrow"],"tag":"Your deals right now","at":0.0},{"s":"See how many deals are under contract, and their total value.","t":["now_uc","now_ucv"],"tag":"Under contract","at":2.35},{"s":"Next closing shows your next closing date and the property.","t":["now_next"],"tag":"Next closing","at":5.76},{"s":"Active listings counts your listings, including listing prep and coming soon.","t":["now_active"],"tag":"Active listings","at":9.18},{"s":"Created to UC shows the days from a new lead to a contract.","t":["now_speed"],"tag":"Created to UC","at":13.55}]},{"title":"Monthly production","layer":"main","dur":19.67,"sents":[{"s":"These two charts compare each month with last year.","t":["chartsrow"],"tag":"This year vs last year","at":0.0},{"s":"Gray bars are last year.","t":["plot_u"],"tag":"Gray = last year","at":2.77},{"s":"Colored bars are this year.","t":["plot_u"],"tag":"Color = this year","at":4.5},{"s":"The first chart counts closed units.","t":["chart_units"],"tag":"Closed units","at":6.23},{"s":"The second chart shows volume.","t":["chart_vol"],"tag":"Volume","at":8.37},{"s":"The label at the top right shows how you compare with last year.","t":["pill_u"],"tag":"Compared with last year","at":10.35},{"s":"A green arrow means higher than last year. A red arrow means lower.","t":["axis_u"],"tag":"Green = higher, red = lower","at":13.77},{"s":"Tap a month to see its deals.","t":["chart_units"],"tag":"Tap a month","at":17.69}]},{"title":"Plan your next moves","layer":"main","dur":21.99,"sents":[{"s":"The bottom row helps you plan.","t":["bottomrow"],"tag":"Plan your next moves","at":0.0},{"s":"What to do next gives you four short tips, based on your numbers.","t":["todo"],"tag":"What to do next","at":1.9},{"s":"Lead to contract counts your deals by the days from lead to contract.","t":["l2c"],"tag":"Lead to contract","at":5.4},{"s":"Below it, you see your average sale price, best month, listings share, and top town.","t":["l2c_kv"],"tag":"Quick facts","at":9.28},{"s":"Deal mix shows how many deals are buy side and list side.","t":["mix"],"tag":"Deal mix","at":14.17},{"s":"Coverage area shows the towns you work in, with a count and a percent.","t":["cov"],"tag":"Coverage area","at":17.63}]},{"title":"Overall, all years","layer":"main","dur":19.11,"sents":[{"s":"Last, Overall shows all your years together.","t":["overall_band"],"tag":"Overall","at":0.0},{"s":"See your total closed deals, volume, and net.","t":["overall_kpi"],"tag":"All years","at":2.63},{"s":"The Year by year chart has bars for deals, and a line for volume.","t":["yby_chart"],"tag":"Year by year","at":5.53},{"s":"Tap a year to see its deals.","t":["yby_hint"],"tag":"Tap a year","at":9.52},{"s":"The boxes at the bottom show your best year, your volume growth, and your average per deal.","t":["yby_call"],"tag":"Best year, growth, average","at":11.31},{"s":"That is your Agent Dashboard. Thanks for watching.","t":["yby"],"tag":"Thank you","at":16.16}]}],"R":{"main":{"header":{"x":0,"y":0,"w":1700,"h":38},"leftcol":{"x":17,"y":52,"w":168,"h":826.84375},"profile":{"x":17,"y":52,"w":168,"h":241},"goalcard":{"x":17,"y":305,"w":168,"h":153.1875},"pathcard":{"x":17,"y":470.1875,"w":168,"h":179.671875},"path_pace":{"x":29,"y":502.1875,"w":144,"h":14.296875},"path_month":{"x":29,"y":519.484375,"w":144,"h":28.59375},"path_takes":{"x":29,"y":551.078125,"w":144,"h":42.890625},"milestones":{"x":17,"y":661.859375,"w":168,"h":216.984375},"label2026":{"x":198,"y":54,"w":1487,"h":18},"kpi":{"x":198,"y":79,"w":1487,"h":74},"kpi_closed":{"x":198,"y":79,"w":289.390625,"h":74},"kpi_vol":{"x":497.390625,"y":79,"w":289.40625,"h":74},"kpi_net":{"x":796.796875,"y":79,"w":289.390625,"h":74},"kpi_ref":{"x":1096.1875,"y":79,"w":289.40625,"h":74},"kpi_show":{"x":1395.59375,"y":79,"w":289.40625,"h":74},"nowrow":{"x":198,"y":190,"w":1487,"h":104},"now_uc":{"x":198,"y":190,"w":237,"h":104},"now_ucv":{"x":445,"y":190,"w":237,"h":104},"now_next":{"x":692,"y":190,"w":237,"h":104},"now_active":{"x":939,"y":190,"w":237,"h":104},"now_speed":{"x":1198,"y":190,"w":237,"h":104},"chartsrow":{"x":198,"y":314,"w":1487,"h":354},"chart_units":{"x":198,"y":314,"w":738,"h":354},"pill_u":{"x":816.6875,"y":322.5,"w":106.3125,"h":23},"plot_u":{"x":211,"y":419,"w":712,"h":200},"axis_u":{"x":211,"y":621,"w":712,"h":46},"chart_vol":{"x":947,"y":314,"w":738,"h":354},"plot_v":{"x":960,"y":419,"w":712,"h":200},"axis_v":{"x":960,"y":621,"w":712,"h":46},"bottomrow":{"x":198,"y":683,"w":1487,"h":315},"todo":{"x":198,"y":683,"w":364,"h":315},"l2c":{"x":573,"y":683,"w":362,"h":315},"l2c_kv":{"x":586,"y":871,"w":336,"h":120},"mix":{"x":946,"y":683,"w":362,"h":315},"cov":{"x":1319,"y":683,"w":363,"h":315},"overall_band":{"x":198,"y":1018,"w":1487,"h":40},"overall_kpi":{"x":198,"y":1070,"w":1487,"h":74},"yby":{"x":198,"y":1156,"w":1487,"h":433},"yby_hint":{"x":418.140625,"y":1207,"w":125.28125,"h":17},"yby_chart":{"x":211,"y":1224,"w":1461,"h":300},"yby_call":{"x":199,"y":1524,"w":1485,"h":64}},"closed":{"modal":{"x":0,"y":0,"w":900,"h":843.5},"close":{"x":820.171875,"y":14,"w":65.828125,"h":27},"table":{"x":14,"y":51,"w":872,"h":774.5},"h_prop":{"x":14,"y":51,"w":232,"h":26},"h_side":{"x":246,"y":51,"w":86,"h":26},"h_closed":{"x":418,"y":51,"w":106,"h":26},"h_price":{"x":524,"y":51,"w":80,"h":26},"h_vol":{"x":604,"y":51,"w":70,"h":26},"h_gci":{"x":674,"y":51,"w":60,"h":26},"h_net":{"x":734,"y":51,"w":100,"h":26},"row1":{"x":14,"y":77,"w":872,"h":44},"row_half":{"x":14,"y":121,"w":872,"h":44},"row_rental":{"x":14,"y":253,"w":872,"h":44},"col_prop":{"x":14,"y":51,"w":232,"h":774}},"goal":{"modal":{"x":0,"y":0,"w":414,"h":383},"g_inputs":{"x":20,"y":83,"w":374,"h":226},"g_deals":{"x":20,"y":107,"w":374,"h":42},"g_vol":{"x":20,"y":187,"w":374,"h":42},"g_comm":{"x":20,"y":267,"w":374,"h":42},"g_save":{"x":308.890625,"y":327,"w":85.109375,"h":38}},"welcome":{"title":{"x":90,"y":206,"w":1300,"h":218},"c_year":{"x":90,"y":505,"w":1100,"h":64},"c_now":{"x":90,"y":580,"w":1100,"h":64},"c_month":{"x":90,"y":655,"w":1100,"h":64},"c_goal":{"x":90,"y":730,"w":1100,"h":64},"c_tips":{"x":90,"y":805,"w":1100,"h":64},"laptop":{"x":60,"y":150,"w":1480,"h":700}},"signin":{"url":{"x":118,"y":54,"w":330,"h":26},"logo":{"x":745,"y":143,"w":205,"h":26},"title":{"x":750,"y":190,"w":195,"h":30},"sub":{"x":655,"y":228,"w":385,"h":42},"btn":{"x":706,"y":294,"w":282,"h":42}},"choose":{"heading":{"x":30,"y":170,"w":300,"h":50},"acct":{"x":30,"y":295,"w":550,"h":50},"other":{"x":30,"y":362,"w":550,"h":34}},"allow":{"intro":{"x":38,"y":290,"w":530,"h":55},"info":{"x":38,"y":355,"w":360,"h":120},"cont":{"x":316,"y":657,"w":266,"h":42},"cancel":{"x":40,"y":657,"w":265,"h":42}}},"sizes":{"main":[1700,1611],"goal":[414,383],"closed":[900,843.5],"welcome":[1600,900],"signin":[1697,438],"choose":[609,904],"allow":[613,920]}};
-const STEPS = DATA.steps, R = DATA.R, SZ = DATA.sizes, MAIN = DATA.sizes.main;
+const DATA=[{"title": "Agent Dashboard", "segs": [{"s": "Agent Dashboard.", "sc": "intro", "t": [], "tag": "", "rows": 0}, {"s": "Here is what you will see, and what each part is for.", "sc": "intro", "t": [], "tag": "", "rows": 0}, {"s": "Your profile and goal: your level, your progress, and your milestones.", "sc": "intro", "t": [], "tag": "", "rows": 1}, {"s": "Your numbers: closed deals, volume, and earnings, this year and all years.", "sc": "intro", "t": [], "tag": "", "rows": 2}, {"s": "Your deals right now: what is under contract, and your active listings.", "sc": "intro", "t": [], "tag": "", "rows": 3}, {"s": "Your charts: month by month, compared with last year.", "sc": "intro", "t": [], "tag": "", "rows": 4}, {"s": "And the deals behind every number, so you can check them.", "sc": "intro", "t": [], "tag": "", "rows": 5}]}, {"title": "How to sign in", "segs": [{"s": "First, how to sign in.", "sc": "signin", "t": [], "tag": "", "rows": 0}, {"s": "Scan the QR code, or click the link.", "sc": "signin", "t": [], "tag": "", "rows": 1}, {"s": "Sign in with your KEY work email.", "sc": "signin", "t": [], "tag": "", "rows": 2}, {"s": "If you have any issues, reach out to Support.", "sc": "signin", "t": [], "tag": "", "rows": 3}]}, {"title": "Your dashboard", "segs": [{"s": "This is your Agent Dashboard. All names and addresses in this video are samples.", "sc": "dash", "t": [], "tag": ""}, {"s": "Your profile and goals are on the left.", "sc": "dash", "t": ["#d-prof"], "tag": "Profile and goals"}, {"s": "Your numbers are at the top.", "sc": "dash", "t": ["#d-cards"], "tag": "Your numbers"}, {"s": "Your deals right now are on the right.", "sc": "dash", "t": ["#d-now"], "tag": "Deals right now"}, {"s": "Your charts are below.", "sc": "dash", "t": ["#d-charts"], "tag": "Charts"}, {"s": "The yellow box shows what needs your attention, like setting your 2027 goal.", "sc": "dash", "t": ["#d-att"], "tag": "Needs your attention"}]}, {"title": "Your profile", "segs": [{"s": "Let's start on the left, from top to bottom.", "sc": "prof", "t": ["#p-name"], "tag": ""}, {"s": "Your name and photo are at the top.", "sc": "prof", "t": ["#p-name"], "tag": "Name and photo"}, {"s": "Below is your level, and your split.", "sc": "prof", "t": ["#p-level"], "tag": "Level and split"}, {"s": "Next is how long you have been with KEY.", "sc": "prof", "t": ["#p-since"], "tag": "With KEY since"}, {"s": "The circle shows your progress to this year's goal. Here, 17 of 30 deals.", "sc": "prof", "t": ["#p-donut"], "tag": "Progress to your goal"}]}, {"title": "Your goal", "segs": [{"s": "My 2026 goal shows your deals goal and volume goal, and how many deals you have so far.", "sc": "goal", "t": ["#g-26"], "tag": "My 2026 goal"}, {"s": "Set your 2027 goal asks how many deals, how much volume, and how much commission you want.", "sc": "goal", "t": ["#g-27"], "tag": "Set your 2027 goal"}, {"s": "Press Set goal.", "sc": "goal", "t": ["#g-btn"], "tag": "Set goal"}, {"s": "Enter your deals goal, your sales volume goal, and your commission goal.", "sc": "goal", "t": ["#g-form"], "tag": "Your three goals"}, {"s": "Then press Save goal. Cancel closes it without saving.", "sc": "goal", "t": ["#g-save", "#g-cancel"], "tag": "Save goal"}]}, {"title": "Milestones", "segs": [{"s": "At the bottom, Milestones show the stars you earn for your deals, your volume, and your years with KEY.", "sc": "prof", "t": ["#p-ms"], "tag": "Milestones"}, {"s": "Gold stars are the ones you reached. Gray stars are still ahead.", "sc": "prof", "t": ["#p-ms"], "tag": "Gold: reached"}]}, {"title": "The cards", "segs": [{"s": "Now the cards at the top. The first row is this year, 2026.", "sc": "cards", "t": ["#c-year"], "tag": "2026 this year"}, {"s": "Closed counts your closed deals, sales and rentals. The circle shows your progress to your goal.", "sc": "cards", "t": ["#c-closed"], "tag": "Closed"}, {"s": "Volume is your total sales volume, with your goal progress too.", "sc": "cards", "t": ["#c-vol"], "tag": "Volume"}, {"s": "Net is what you earned from sales, referrals, and show agent.", "sc": "cards", "t": ["#c-net"], "tag": "Net"}, {"s": "Referrals and Show Agent show how many you had, and what you earned.", "sc": "cards", "t": ["#c-ref", "#c-show"], "tag": "Referrals and Show Agent"}, {"s": "The second row shows the same numbers for all years.", "sc": "cards", "t": ["#c-all"], "tag": "All years"}, {"s": "On the right, Your deals right now.", "sc": "cards", "t": ["#c-now"], "tag": "Your deals right now"}, {"s": "Under contract shows your deals waiting to close, and their total value.", "sc": "cards", "t": ["#c-uc"], "tag": "Under contract"}, {"s": "Active listings counts your listings, including listing prep and coming soon.", "sc": "cards", "t": ["#c-act"], "tag": "Active listings"}, {"s": "Created to UC shows the days from a new lead to a contract.", "sc": "cards", "t": ["#c-speed"], "tag": "Created to UC"}]}, {"title": "Check the deals", "segs": [{"s": "Tap a card, and the deals behind the number open. This way, you can check your numbers.", "sc": "deals", "t": ["#m-all"], "tag": ""}, {"s": "Here, we tapped Closed for 2026.", "sc": "deals", "t": ["#m-title"], "tag": "Closed in 2026"}, {"s": "Each line is one deal. First, the property address.", "sc": "deals", "t": ["#m-prop"], "tag": "Property"}, {"s": "Then the side, buy or listing, and the status.", "sc": "deals", "t": ["#m-cols"], "tag": "Side and status"}, {"s": "Then the UC date and the closed date.", "sc": "deals", "t": ["#m-dates"], "tag": "UC and closed dates"}, {"s": "Then the sale price, volume, GCI, and your net.", "sc": "deals", "t": ["#m-money"], "tag": "Price, volume, GCI, net"}, {"s": "And the lead source.", "sc": "deals", "t": ["#m-src"], "tag": "Lead source"}, {"s": "Scroll to see every deal. Press Close when you are done.", "sc": "deals", "t": ["#m-close"], "tag": "Close"}]}, {"title": "Compare with last year", "segs": [{"s": "Next, Monthly production. Closed units on the left, volume on the right.", "sc": "monthly", "t": ["#mo-both"], "tag": ""}, {"s": "At the top, last year's total is next to this year's total.", "sc": "monthly", "t": ["#mo-vs"], "tag": "2025 vs 2026"}, {"s": "Gray bars are 2025. Colored bars are 2026, month by month.", "sc": "monthly", "t": ["#mo-plot"], "tag": "Gray 2025, color 2026"}, {"s": "A green arrow means higher than last year. A red arrow means lower.", "sc": "monthly", "t": ["#mo-arr"], "tag": "Higher or lower"}, {"s": "The label on the top right shows how far ahead or behind last year you are.", "sc": "monthly", "t": ["#mo-pill"], "tag": "Ahead or behind"}, {"s": "Tap a month to see its deals.", "sc": "monthly", "t": ["#mo-plot"], "tag": "Tap a month"}]}, {"title": "Under contract by month", "segs": [{"s": "Under contract by month works the same way, for deals that went under contract.", "sc": "uc", "t": ["#u-both"], "tag": ""}, {"s": "The solid line is 2026. The dashed line is 2025.", "sc": "uc", "t": ["#u-line"], "tag": "Solid 2026, dashed 2025"}, {"s": "The label shows how far ahead or behind 2025 you are.", "sc": "uc", "t": ["#u-pill"], "tag": "Ahead or behind"}]}, {"title": "Path, deal sides, and towns", "segs": [{"s": "Path to your goal shows what is still to go this year.", "sc": "path", "t": ["#pa-path"], "tag": "Path to your goal"}, {"s": "Still to close, under contract, and still to find.", "sc": "path", "t": ["#pa-boxes"], "tag": "Still to go"}, {"s": "How to catch up gives you tips, like setting your goal, or your active listings.", "sc": "path", "t": ["#pa-catch"], "tag": "How to catch up"}, {"s": "Deal Sides shows your buy side and list side deals this year.", "sc": "path", "t": ["#pa-sides"], "tag": "Deal Sides"}, {"s": "Coverage area shows the towns where you closed deals, with a count and a percent.", "sc": "path", "t": ["#pa-cov"], "tag": "Coverage area"}]}, {"title": "Other towns", "segs": [{"s": "Tap the arrow next to Other towns.", "sc": "towns", "t": ["#t-other"], "tag": "Other towns"}, {"s": "The rest of your towns open, with the number of deals in each.", "sc": "towns", "t": ["#t-drop"], "tag": "More towns"}]}, {"title": "Overall, all years", "segs": [{"s": "Overall shows all your years together.", "sc": "overall", "t": ["#o-band"], "tag": "Overall"}, {"s": "Created to UC and Created to Close show the days from a new lead to a contract, and to a closing.", "sc": "overall", "t": ["#o-speed"], "tag": "Speed"}, {"s": "Deal Sides shows your buy and list deals for all years.", "sc": "overall", "t": ["#o-sides"], "tag": "Deal Sides"}, {"s": "Year by year has bars for closed deals and a line for volume. Tap a year to see its deals.", "sc": "overall", "t": ["#o-yby"], "tag": "Year by year"}, {"s": "The boxes show your best year, your volume growth, and your average per deal.", "sc": "overall", "t": ["#o-calls"], "tag": "Best year and growth"}, {"s": "Coverage area shows your towns for all years.", "sc": "overall", "t": ["#o-cov"], "tag": "Coverage area"}]}, {"title": "Suggest / Comment", "segs": [{"s": "One last thing. This system is new.", "sc": "suggest", "t": [], "tag": ""}, {"s": "You may see some data that is wrong or missing.", "sc": "suggest", "t": [], "tag": ""}, {"s": "If you have a concern, or a good suggestion, just use the Suggest / Comment button on the top right.", "sc": "suggest", "t": ["#s-btn"], "tag": "Suggest / Comment"}, {"s": "Thank you, and enjoy your Agent Dashboard!", "sc": "suggest", "t": [], "tag": ""}]}];const DUR=[1.18, 2.74, 3.72, 4.06, 3.67, 2.93, 2.81, 1.37, 2.16, 1.78, 2.35, 4.44, 2.09, 1.49, 1.75, 1.27, 4.8, 2.28, 1.8, 1.85, 1.94, 4.54, 5.76, 6.12, 1.08, 3.53, 3.07, 5.45, 3.58, 4.42, 5.33, 3.67, 3.5, 3.58, 2.74, 1.73, 3.79, 4.13, 3.67, 4.75, 2.74, 2.93, 2.54, 2.06, 2.95, 1.1, 2.93, 4.3, 3.22, 5.81, 3.7, 4.08, 1.61, 4.18, 5.06, 4.03, 2.47, 2.78, 4.06, 3.36, 4.51, 1.85, 3.12, 2.02, 5.81, 2.93, 5.45, 3.91, 2.52, 2.02, 2.45, 5.45, 2.35];
+const STEPS=DATA;
+const SC={"dash": "<div style=\"position:absolute;inset:0;background:linear-gradient(160deg,#e3edec,#f3f6f6)\"></div><div style=\"position:absolute;left:0.2px;top:30.0px;width:1599.5px;height:792.1px;box-shadow:0 12px 40px -12px rgba(20,40,45,.45);border-radius:10px;overflow:hidden;background:#fff\"><img src=\"img/dash.png?v=1\" style=\"width:100%;height:100%;display:block\" alt=\"KOS Agent Dashboard screen with sample names\"><div id=\"d-prof\" style=\"position:absolute;left:6.2px;top:50.8px;width:136.9px;height:692.1px\"></div><div id=\"d-cards\" style=\"position:absolute;left:158.4px;top:88.4px;width:930.5px;height:173.8px\"></div><div id=\"d-now\" style=\"position:absolute;left:1095.8px;top:88.4px;width:493.7px;height:179.9px\"></div><div id=\"d-charts\" style=\"position:absolute;left:158.4px;top:278.4px;width:1431.9px;height:504.5px\"></div><div id=\"d-att\" style=\"position:absolute;left:158.4px;top:50.0px;width:361.4px;height:32.3px\"></div><div id=\"d-tabs\" style=\"position:absolute;left:6.2px;top:6.2px;width:442.2px;height:32.3px\"></div></div>", "prof": "<div style=\"position:absolute;inset:0;background:linear-gradient(160deg,#e3edec,#f3f6f6)\"></div><div style=\"position:absolute;left:595.0px;top:30.0px;width:410.0px;height:2312.0px;box-shadow:0 12px 40px -12px rgba(20,40,45,.45);border-radius:10px;overflow:hidden;background:#fff\"><img src=\"img/profile.png?v=1\" style=\"width:100%;height:100%;display:block\" alt=\"KOS Agent Dashboard screen with sample names\"><div id=\"p-name\" style=\"position:absolute;left:16.0px;top:48.0px;width:378.0px;height:224.0px\"></div><div id=\"p-level\" style=\"position:absolute;left:80.0px;top:276.0px;width:250.0px;height:104.0px\"></div><div id=\"p-since\" style=\"position:absolute;left:36.0px;top:428.0px;width:338.0px;height:96.0px\"></div><div id=\"p-donut\" style=\"position:absolute;left:76.0px;top:544.0px;width:258.0px;height:260.0px\"></div><div id=\"p-ms\" style=\"position:absolute;left:20.0px;top:1612.0px;width:370.0px;height:580.0px\"></div></div>", "cards": "<div style=\"position:absolute;inset:0;background:linear-gradient(160deg,#e3edec,#f3f6f6)\"></div><div style=\"position:absolute;left:17.8px;top:268.8px;width:1564.5px;height:262.5px;box-shadow:0 12px 40px -12px rgba(20,40,45,.45);border-radius:10px;overflow:hidden;background:#fff\"><img src=\"img/cards.png?v=1\" style=\"width:100%;height:100%;display:block\" alt=\"KOS Agent Dashboard screen with sample names\"><div id=\"c-year\" style=\"position:absolute;left:21.0px;top:21.0px;width:997.5px;height:109.2px\"></div><div id=\"c-closed\" style=\"position:absolute;left:23.1px;top:46.2px;width:190.1px;height:83.0px\"></div><div id=\"c-vol\" style=\"position:absolute;left:221.6px;top:46.2px;width:194.2px;height:83.0px\"></div><div id=\"c-net\" style=\"position:absolute;left:422.1px;top:46.2px;width:193.2px;height:83.0px\"></div><div id=\"c-ref\" style=\"position:absolute;left:621.6px;top:46.2px;width:190.1px;height:83.0px\"></div><div id=\"c-show\" style=\"position:absolute;left:820.1px;top:46.2px;width:192.2px;height:83.0px\"></div><div id=\"c-all\" style=\"position:absolute;left:21.0px;top:134.4px;width:997.5px;height:113.4px\"></div><div id=\"c-now\" style=\"position:absolute;left:1029.0px;top:10.5px;width:530.2px;height:243.6px\"></div><div id=\"c-uc\" style=\"position:absolute;left:1041.6px;top:44.1px;width:499.8px;height:81.9px\"></div><div id=\"c-act\" style=\"position:absolute;left:1041.6px;top:153.3px;width:247.8px;height:81.9px\"></div><div id=\"c-speed\" style=\"position:absolute;left:1299.9px;top:153.3px;width:249.9px;height:81.9px\"></div></div>", "deals": "<div style=\"position:absolute;inset:0;background:linear-gradient(160deg,#e3edec,#f3f6f6)\"></div><div style=\"position:absolute;left:36.8px;top:30.0px;width:1526.4px;height:1360.8px;box-shadow:0 12px 40px -12px rgba(20,40,45,.45);border-radius:10px;overflow:hidden;background:#fff\"><img src=\"img/deals.png?v=1\" style=\"width:100%;height:100%;display:block\" alt=\"KOS Agent Dashboard screen with sample names\"><div id=\"m-all\" style=\"position:absolute;left:175.2px;top:84.0px;width:1188.0px;height:1170.0px\"></div><div id=\"m-title\" style=\"position:absolute;left:189.6px;top:100.8px;width:276.0px;height:28.8px\"></div><div id=\"m-row\" style=\"position:absolute;left:192.0px;top:180.0px;width:1134.0px;height:67.2px\"></div><div id=\"m-prop\" style=\"position:absolute;left:192.0px;top:144.0px;width:283.2px;height:69.6px\"></div><div id=\"m-cols\" style=\"position:absolute;left:480.0px;top:144.0px;width:180.0px;height:69.6px\"></div><div id=\"m-dates\" style=\"position:absolute;left:662.4px;top:144.0px;width:216.0px;height:69.6px\"></div><div id=\"m-money\" style=\"position:absolute;left:879.6px;top:144.0px;width:294.0px;height:69.6px\"></div><div id=\"m-src\" style=\"position:absolute;left:1173.6px;top:144.0px;width:153.6px;height:69.6px\"></div><div id=\"m-close\" style=\"position:absolute;left:1248.0px;top:98.4px;width:76.8px;height:33.6px\"></div><div id=\"m-table\" style=\"position:absolute;left:192.0px;top:144.0px;width:1134.0px;height:1092.0px\"></div></div>", "monthly": "<div style=\"position:absolute;inset:0;background:linear-gradient(160deg,#e3edec,#f3f6f6)\"></div><div style=\"position:absolute;left:12.5px;top:230.4px;width:1575.0px;height:339.2px;box-shadow:0 12px 40px -12px rgba(20,40,45,.45);border-radius:10px;overflow:hidden;background:#fff\"><img src=\"img/monthly.png?v=1\" style=\"width:100%;height:100%;display:block\" alt=\"KOS Agent Dashboard screen with sample names\"><div id=\"mo-both\" style=\"position:absolute;left:10.5px;top:6.3px;width:1556.1px;height:327.6px\"></div><div id=\"mo-units\" style=\"position:absolute;left:10.5px;top:6.3px;width:769.6px;height:327.6px\"></div><div id=\"mo-vol\" style=\"position:absolute;left:791.7px;top:6.3px;width:774.9px;height:327.6px\"></div><div id=\"mo-vs\" style=\"position:absolute;left:25.2px;top:52.5px;width:225.8px;height:44.1px\"></div><div id=\"mo-plot\" style=\"position:absolute;left:25.2px;top:110.2px;width:743.4px;height:168.0px\"></div><div id=\"mo-arr\" style=\"position:absolute;left:25.2px;top:281.4px;width:743.4px;height:29.4px\"></div><div id=\"mo-pill\" style=\"position:absolute;left:640.5px;top:10.5px;width:128.1px;height:31.5px\"></div></div>", "uc": "<div style=\"position:absolute;inset:0;background:linear-gradient(160deg,#e3edec,#f3f6f6)\"></div><div style=\"position:absolute;left:13.5px;top:268.8px;width:1572.9px;height:262.5px;box-shadow:0 12px 40px -12px rgba(20,40,45,.45);border-radius:10px;overflow:hidden;background:#fff\"><img src=\"img/uc-month.png?v=1\" style=\"width:100%;height:100%;display:block\" alt=\"KOS Agent Dashboard screen with sample names\"><div id=\"u-both\" style=\"position:absolute;left:10.5px;top:6.3px;width:1554.0px;height:252.0px\"></div><div id=\"u-line\" style=\"position:absolute;left:25.2px;top:96.6px;width:741.3px;height:157.5px\"></div><div id=\"u-pill\" style=\"position:absolute;left:640.5px;top:10.5px;width:128.1px;height:31.5px\"></div></div>", "path": "<div style=\"position:absolute;inset:0;background:linear-gradient(160deg,#e3edec,#f3f6f6)\"></div><div style=\"position:absolute;left:16.2px;top:233.6px;width:1567.7px;height:332.9px;box-shadow:0 12px 40px -12px rgba(20,40,45,.45);border-radius:10px;overflow:hidden;background:#fff\"><img src=\"img/path.png?v=1\" style=\"width:100%;height:100%;display:block\" alt=\"KOS Agent Dashboard screen with sample names\"><div id=\"pa-path\" style=\"position:absolute;left:8.4px;top:8.4px;width:575.4px;height:315.0px\"></div><div id=\"pa-boxes\" style=\"position:absolute;left:23.1px;top:88.2px;width:546.0px;height:102.9px\"></div><div id=\"pa-catch\" style=\"position:absolute;left:21.0px;top:195.3px;width:548.1px;height:94.5px\"></div><div id=\"pa-sides\" style=\"position:absolute;left:592.2px;top:8.4px;width:478.8px;height:315.0px\"></div><div id=\"pa-cov\" style=\"position:absolute;left:1080.5px;top:8.4px;width:478.8px;height:315.0px\"></div><div id=\"pa-other\" style=\"position:absolute;left:1087.8px;top:260.4px;width:462.0px;height:31.5px\"></div></div>", "towns": "<div style=\"position:absolute;inset:0;background:linear-gradient(160deg,#e3edec,#f3f6f6)\"></div><div style=\"position:absolute;left:416.8px;top:30.0px;width:766.4px;height:761.6px;box-shadow:0 12px 40px -12px rgba(20,40,45,.45);border-radius:10px;overflow:hidden;background:#fff\"><img src=\"img/towns.png?v=1\" style=\"width:100%;height:100%;display:block\" alt=\"KOS Agent Dashboard screen with sample names\"><div id=\"t-list\" style=\"position:absolute;left:22.4px;top:89.6px;width:716.8px;height:358.4px\"></div><div id=\"t-other\" style=\"position:absolute;left:28.8px;top:384.0px;width:704.0px;height:64.0px\"></div><div id=\"t-drop\" style=\"position:absolute;left:44.8px;top:444.8px;width:680.0px;height:297.6px\"></div></div>", "overall": "<div style=\"position:absolute;inset:0;background:linear-gradient(160deg,#e3edec,#f3f6f6)\"></div><div style=\"position:absolute;left:2.7px;top:211.7px;width:1594.6px;height:376.6px;box-shadow:0 12px 40px -12px rgba(20,40,45,.45);border-radius:10px;overflow:hidden;background:#fff\"><img src=\"img/overall.png?v=1\" style=\"width:100%;height:100%;display:block\" alt=\"KOS Agent Dashboard screen with sample names\"><div id=\"o-band\" style=\"position:absolute;left:8.5px;top:6.8px;width:1576.8px;height:39.1px\"></div><div id=\"o-speed\" style=\"position:absolute;left:8.5px;top:51.0px;width:368.9px;height:76.5px\"></div><div id=\"o-sides\" style=\"position:absolute;left:8.5px;top:131.8px;width:368.9px;height:242.2px\"></div><div id=\"o-yby\" style=\"position:absolute;left:382.5px;top:51.0px;width:807.5px;height:321.3px\"></div><div id=\"o-calls\" style=\"position:absolute;left:392.7px;top:117.3px;width:170.0px;height:198.9px\"></div><div id=\"o-cov\" style=\"position:absolute;left:1196.8px;top:51.0px;width:387.6px;height:321.3px\"></div></div>", "suggest": "<div style=\"position:absolute;inset:0;background:linear-gradient(160deg,#e3edec,#f3f6f6)\"></div><div style=\"position:absolute;left:4.2px;top:205.2px;width:1591.6px;height:389.6px;box-shadow:0 12px 40px -12px rgba(20,40,45,.45);border-radius:10px;overflow:hidden;background:#fff\"><img src=\"img/suggest.png?v=1\" style=\"width:100%;height:100%;display:block\" alt=\"KOS Agent Dashboard screen with sample names\"><div id=\"s-btn\" style=\"position:absolute;left:1436.8px;top:13.1px;width:140.1px;height:32.3px\"></div></div>", "goal": "<div style=\"position:absolute;inset:0;background:linear-gradient(160deg,#e3edec,#f3f6f6)\"></div><div style=\"position:absolute;left:409.6px;top:26.4px;width:366.4px;height:747.2px;box-shadow:0 12px 40px -12px rgba(20,40,45,.45);border-radius:10px;overflow:hidden;background:#fff\"><img src=\"img/goal.png?v=1\" style=\"width:100%;height:100%;display:block\" alt=\"KOS Agent Dashboard screen with sample names\"><div id=\"g-26\" style=\"position:absolute;left:48.0px;top:83.2px;width:313.6px;height:252.8px\"></div><div id=\"g-27\" style=\"position:absolute;left:48.0px;top:326.4px;width:313.6px;height:332.8px\"></div><div id=\"g-btn\" style=\"position:absolute;left:118.4px;top:582.4px;width:131.2px;height:64.0px\"></div></div><div style=\"position:absolute;left:804.0px;top:370px;font:700 64px var(--font-head);color:#1F8F8D\">&rarr;</div><div style=\"position:absolute;left:896.0px;top:20.8px;width:294.3px;height:758.4px;box-shadow:0 12px 40px -12px rgba(20,40,45,.45);border-radius:10px;overflow:hidden;background:#fff\"><img src=\"img/goal-set.png?v=1\" style=\"width:100%;height:100%;display:block\" alt=\"KOS Agent Dashboard screen with sample names\"><div id=\"g-form\" style=\"position:absolute;left:31.9px;top:321.9px;width:258.1px;height:379.9px\"></div><div id=\"g-save\" style=\"position:absolute;left:92.8px;top:588.7px;width:118.9px;height:63.8px\"></div><div id=\"g-cancel\" style=\"position:absolute;left:89.9px;top:655.4px;width:116.0px;height:58.0px\"></div></div>", "intro": "<div style=\"position:absolute;inset:0;background:linear-gradient(135deg,#fff 0%,#f4faf9 55%,#e3f2f1 100%);color:#343433;\"><div style=\"position:absolute;right:-8%;top:-30%;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(31,143,141,.16),rgba(31,143,141,0) 70%)\"></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#1F8F8D,#343433)\"></div><img src=\"img/key-logo.png?v=1\" style=\"position:absolute;left:90px;top:56px;width:230px\" alt=\"KEY Real Estate\"><div style=\"position:absolute;left:90px;top:150px;width:520px\"><div style=\"font:700 20px var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#1F8F8D;margin-bottom:18px\" class=\"tw\" data-d=\"0\">KOS Training</div><div style=\"font:700 88px/1.02 var(--font-head);color:#343433\"><span class=\"tw\" data-d=\"1\">Agent</span><br><span class=\"tw\" data-d=\"2\">Dashboard</span></div><div class=\"tw\" data-d=\"3\" style=\"font-size:26px;color:#5d6566;margin-top:22px;max-width:470px\">What you will see, and what each part is for.</div></div><div style=\"position:absolute;left:660px;top:120px;width:860px\"><div id=\"ib1\" class=\"irow\" style=\"display:flex;gap:22px;align-items:center;background:#fff;border:1px solid #cfe5e4;border-left:8px solid #1F8F8D;border-radius:12px;padding:14px 24px;margin-bottom:14px;box-shadow:0 4px 14px -8px rgba(20,40,45,.3)\"><span style=\"flex:none;width:46px;height:46px;border-radius:50%;background:#1F8F8D;color:#fff;font:700 24px var(--font-head);display:flex;align-items:center;justify-content:center\">1</span><span><b style=\"font:700 30px var(--font-head);color:#343433\">Your profile and goal</b><br><span style=\"font-size:24px;color:#5d6566\">Your level, your progress, and your milestones.</span></span></div><div id=\"ib2\" class=\"irow\" style=\"display:flex;gap:22px;align-items:center;background:#fff;border:1px solid #cfe5e4;border-left:8px solid #1F8F8D;border-radius:12px;padding:14px 24px;margin-bottom:14px;box-shadow:0 4px 14px -8px rgba(20,40,45,.3)\"><span style=\"flex:none;width:46px;height:46px;border-radius:50%;background:#1F8F8D;color:#fff;font:700 24px var(--font-head);display:flex;align-items:center;justify-content:center\">2</span><span><b style=\"font:700 30px var(--font-head);color:#343433\">Your numbers</b><br><span style=\"font-size:24px;color:#5d6566\">Closed deals, volume, and earnings, this year and all years.</span></span></div><div id=\"ib3\" class=\"irow\" style=\"display:flex;gap:22px;align-items:center;background:#fff;border:1px solid #cfe5e4;border-left:8px solid #1F8F8D;border-radius:12px;padding:14px 24px;margin-bottom:14px;box-shadow:0 4px 14px -8px rgba(20,40,45,.3)\"><span style=\"flex:none;width:46px;height:46px;border-radius:50%;background:#1F8F8D;color:#fff;font:700 24px var(--font-head);display:flex;align-items:center;justify-content:center\">3</span><span><b style=\"font:700 30px var(--font-head);color:#343433\">Your deals right now</b><br><span style=\"font-size:24px;color:#5d6566\">What is under contract, and your active listings.</span></span></div><div id=\"ib4\" class=\"irow\" style=\"display:flex;gap:22px;align-items:center;background:#fff;border:1px solid #cfe5e4;border-left:8px solid #1F8F8D;border-radius:12px;padding:14px 24px;margin-bottom:14px;box-shadow:0 4px 14px -8px rgba(20,40,45,.3)\"><span style=\"flex:none;width:46px;height:46px;border-radius:50%;background:#1F8F8D;color:#fff;font:700 24px var(--font-head);display:flex;align-items:center;justify-content:center\">4</span><span><b style=\"font:700 30px var(--font-head);color:#343433\">Your charts</b><br><span style=\"font-size:24px;color:#5d6566\">Month by month, compared with last year.</span></span></div><div id=\"ib5\" class=\"irow\" style=\"display:flex;gap:22px;align-items:center;background:#fff;border:1px solid #cfe5e4;border-left:8px solid #1F8F8D;border-radius:12px;padding:14px 24px;margin-bottom:14px;box-shadow:0 4px 14px -8px rgba(20,40,45,.3)\"><span style=\"flex:none;width:46px;height:46px;border-radius:50%;background:#1F8F8D;color:#fff;font:700 24px var(--font-head);display:flex;align-items:center;justify-content:center\">5</span><span><b style=\"font:700 30px var(--font-head);color:#343433\">The deals behind every number</b><br><span style=\"font-size:24px;color:#5d6566\">Tap a number to check it.</span></span></div></div></div>", "signin": "<div style=\"position:absolute;inset:0;background:linear-gradient(135deg,#fff 0%,#f4faf9 55%,#e3f2f1 100%);color:#343433;\"><div style=\"position:absolute;right:-8%;top:-30%;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(31,143,141,.16),rgba(31,143,141,0) 70%)\"></div><div style=\"position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#1F8F8D,#343433)\"></div><img src=\"img/key-logo.png?v=1\" style=\"position:absolute;left:90px;top:56px;width:230px\" alt=\"KEY Real Estate\"><div style=\"position:absolute;left:90px;top:170px;width:1400px\"><div style=\"font:700 20px var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#1F8F8D;margin-bottom:14px\">Step 1</div><div style=\"font:700 64px var(--font-head);color:#343433;margin-bottom:34px\">How to sign in</div><div style=\"width:1000px\"><div id=\"sb1\" class=\"irow\" style=\"display:flex;gap:22px;align-items:center;background:#fff;border:1px solid #cfe5e4;border-left:8px solid #1F8F8D;border-radius:12px;padding:14px 24px;margin-bottom:14px;box-shadow:0 4px 14px -8px rgba(20,40,45,.3)\"><span style=\"flex:none;width:46px;height:46px;border-radius:50%;background:#1F8F8D;color:#fff;font:700 24px var(--font-head);display:flex;align-items:center;justify-content:center\">1</span><span><b style=\"font:700 30px var(--font-head);color:#343433\">Scan the QR code, or click the link</b><br><span style=\"font-size:24px;color:#5d6566\">The QR code and the link come from KEY.</span></span></div><div id=\"sb2\" class=\"irow\" style=\"display:flex;gap:22px;align-items:center;background:#fff;border:1px solid #cfe5e4;border-left:8px solid #1F8F8D;border-radius:12px;padding:14px 24px;margin-bottom:14px;box-shadow:0 4px 14px -8px rgba(20,40,45,.3)\"><span style=\"flex:none;width:46px;height:46px;border-radius:50%;background:#1F8F8D;color:#fff;font:700 24px var(--font-head);display:flex;align-items:center;justify-content:center\">2</span><span><b style=\"font:700 30px var(--font-head);color:#343433\">Sign in with your KEY work email</b><br><span style=\"font-size:24px;color:#5d6566\">Use your work email, not a personal one.</span></span></div><div id=\"sb3\" class=\"irow\" style=\"display:flex;gap:22px;align-items:center;background:#fff;border:1px solid #cfe5e4;border-left:8px solid #1F8F8D;border-radius:12px;padding:14px 24px;margin-bottom:14px;box-shadow:0 4px 14px -8px rgba(20,40,45,.3)\"><span style=\"flex:none;width:46px;height:46px;border-radius:50%;background:#1F8F8D;color:#fff;font:700 24px var(--font-head);display:flex;align-items:center;justify-content:center\">3</span><span><b style=\"font:700 30px var(--font-head);color:#343433\">Having issues?</b><br><span style=\"font-size:24px;color:#5d6566\">Reach out to Support.</span></span></div></div></div></div>"};
+const SH={"dash": 852.07, "prof": 2372.0, "cards": 800, "deals": 1420.8, "monthly": 800, "uc": 800, "path": 800, "towns": 821.6, "overall": 800, "suggest": 800, "goal": 800, "intro": 800, "signin": 800};
 const $=id=>document.getElementById(id);
-const box=$('box'),ring=$('ring'),tagl=$('tagl'),arrow=$('arrow'),ripple=$('ripple'),veil=$('veil'),lMain=$('lMain'),lModal=$('lModal');
-const GAP=0.45;
-const offs=[]; let tot=0; STEPS.forEach(s=>{offs.push(tot);tot+=s.dur+GAP;});
-STEPS.forEach((s,i)=>{s.audio='audio/s'+String(i).padStart(2,'0')+'.mp3';});
-/* modal images, one per window */
-['goal','closed','welcome','signin','choose','allow'].forEach(k=>{const im=document.createElement('img');im.className='mi';im.dataset.k=k;im.src='img/'+k+'.webp';im.alt='KOS training screen';lModal.appendChild(im);});
-
-let idx=0, cueIdx=0, playing=false, muted=false, speed=1, tok=0, started=false, cur=null, timer=null, vOnly=false, vbase=0, vt0=0, endedFlag=false;
-
-function union(key,names){
-  const rects=R[key]; if(!rects||!names||!names.length) return null;
-  let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
-  names.forEach(k=>{ const r=rects[k]; if(!r) return; x1=Math.min(x1,r.x);y1=Math.min(y1,r.y);x2=Math.max(x2,r.x+r.w);y2=Math.max(y2,r.y+r.h); });
-  return x2<0?null:{x:x1,y:y1,w:x2-x1,h:y2-y1};
+const box=$('box'),ring=$('ring'),tagl=$('tagl'),arrow=$('arrow'),veil=$('veil'),scenes=$('scenes');
+const sceneEl={},RECT={};
+Object.keys(SC).forEach(k=>{const d=document.createElement('div');d.className='scene';d.id='sc-'+k;d.innerHTML=SC[k];d.style.height=SH[k]+'px';scenes.appendChild(d);sceneEl[k]=d;});
+function measure(k,sel){const key=k+sel;if(RECT[key])return RECT[key];const s=sceneEl[k],old=s.style.transform;s.style.transition='none';s.style.transform='none';const sr=s.getBoundingClientRect(),e=s.querySelector(sel);if(!e){return null}const r=e.getBoundingClientRect();s.style.transform=old;void s.offsetWidth;s.style.transition='';return RECT[key]={x:r.left-sr.left,y:r.top-sr.top,w:r.width,h:r.height};}
+/* flatten */
+const S=[],STEP_START=[];STEPS.forEach((st,si)=>{STEP_START.push(S.length);st.segs.forEach(g=>S.push(Object.assign({step:si,stitle:st.title},g)));});
+S.forEach((g,i)=>g.audio='audio/s'+String(i).padStart(2,'0')+'.mp3?v=1');
+let idx=0,playing=false,muted=false,speed=1,tok=0,started=false,cur=null,timer=null;
+function union(k,sels){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;sels.forEach(s=>{const r=measure(k,s);if(!r)return;x1=Math.min(x1,r.x);y1=Math.min(y1,r.y);x2=Math.max(x2,r.x+r.w);y2=Math.max(y2,r.y+r.h);});return x2<0?null:{x:x1,y:y1,w:x2-x1,h:y2-y1};}
+let lastScene=null;
+function layout(seg){
+ const bw=box.clientWidth,bh=box.clientHeight,base=bw/1600;
+ Object.keys(sceneEl).forEach(k=>sceneEl[k].classList.toggle('on',k===seg.sc));
+ if(seg.rows!=null){sceneEl[seg.sc].querySelectorAll('.irow').forEach((e,i)=>e.classList.toggle('hide',i>=seg.rows))}
+ const r=union(seg.sc,seg.t);let z=1,cx=800,cy=SH[seg.sc]>800?400:400;
+ if(r){z=Math.max(1,Math.min(1.5,bw*0.62/(r.w*base),bh*0.55/(r.h*base)));cx=r.x+r.w/2;cy=r.y+r.h/2;}
+ const sc=base*z;let tx=bw/2-cx*sc,ty=bh/2-cy*sc;tx=Math.min(0,Math.max(bw-1600*sc,tx));ty=Math.min(0,Math.max(bh-SH[seg.sc]*sc,ty));
+ const el=sceneEl[seg.sc];el.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')';
+ if(!r){ring.classList.remove('on');tagl.classList.remove('on');arrow.classList.remove('on');return;}
+ const pad=6,rx=r.x*sc+tx-pad,ry=r.y*sc+ty-pad,rw=r.w*sc+pad*2,rh=r.h*sc+pad*2;
+ ring.style.left=rx+'px';ring.style.top=ry+'px';ring.style.width=rw+'px';ring.style.height=rh+'px';ring.classList.add('on');
+ const ax=rx+Math.min(rw*.62,170),ay=ry+Math.min(rh*.7,60);arrow.style.transform='translate('+(ax-5)+'px,'+(ay-3)+'px)';arrow.classList.add('on');
+ if(seg.tag){tagl.textContent=seg.tag;const below=(ry+rh+44)<bh;tagl.style.left=Math.max(8,Math.min(rx,bw-190))+'px';tagl.style.top=(below?ry+rh+8:Math.max(8,ry-36))+'px';tagl.classList.add('on');}else tagl.classList.remove('on');
 }
-function place(el,tx,ty,sc){ el.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')'; }
-function layout(st,cs){
-  const layer=st.layer, bw=box.clientWidth, bh=box.clientHeight;
-  box.dataset.layer=layer;
-  const baseMain=bw/MAIN[0];
-  lMain.style.width=MAIN[0]+'px'; lMain.style.height=MAIN[1]+'px';
-  let key, I, base, r, zmax;
-  if(layer==='main'){
-    key='main'; I=MAIN; base=baseMain; zmax=2.6;
-  } else {
-    key = layer==='modal' ? st.m : st.img; I=SZ[key]; zmax=2.4;
-    lModal.style.width=I[0]+'px'; lModal.style.height=I[1]+'px';
-    document.querySelectorAll('#lModal .mi').forEach(e=>{e.style.display=(e.dataset.k===key)?'block':'none'});
-    base=Math.min((bh*0.95)/I[1],(bw*0.92)/I[0],1.7);
-    place(lMain,0,0,baseMain); /* dashboard stays at its top view behind the window */
-  }
-  r = cs.t && cs.t.length ? union(key,cs.t) : null;
-  let z=1, cx=I[0]/2, cy=I[1]/2;
-  if(layer==='main' && !r) cy=bh/(2*base); /* overview = top of the page */
-  if(r){
-    z=Math.max(1,Math.min(zmax, bw*0.6/(r.w*base), bh*0.5/(r.h*base)));
-    if(layer!=='main') z=Math.max(1,Math.min(z, 2.2/base));
-    cx=r.x+r.w/2; cy=r.y+r.h/2;
-  }
-  const sc=base*z; let tx=bw/2-cx*sc, ty=bh/2-cy*sc;
-  const iw=I[0]*sc, ih=I[1]*sc;
-  tx = iw>bw ? Math.min(0,Math.max(bw-iw,tx)) : (bw-iw)/2;
-  ty = ih>bh ? Math.min(0,Math.max(bh-ih,ty)) : (bh-ih)/2;
-  place(layer==='main'?lMain:lModal,tx,ty,sc);
-  if(!r){ ring.classList.remove('on'); tagl.classList.remove('on'); arrow.classList.remove('on'); return; }
-  const pad=5, rx=r.x*sc+tx-pad, ry=r.y*sc+ty-pad, rw=r.w*sc+pad*2, rh=r.h*sc+pad*2;
-  ring.style.left=rx+'px'; ring.style.top=ry+'px'; ring.style.width=rw+'px'; ring.style.height=rh+'px'; ring.classList.add('on');
-  const ax=rx+Math.min(rw*0.62,170), ay=ry+Math.min(rh*0.7,60);
-  arrow.style.transform='translate('+(ax-5)+'px,'+(ay-3)+'px)'; arrow.classList.add('on');
-  if(cs.tag){
-    tagl.textContent=cs.tag;
-    const below=(ry+rh+44)<bh;
-    tagl.style.left=Math.max(8,Math.min(rx,bw-190))+'px';
-    tagl.style.top=(below? ry+rh+8 : Math.max(8,ry-36))+'px'; tagl.classList.add('on');
-  } else tagl.classList.remove('on');
-  clearTimeout(layout.t);
-  layout.t=setTimeout(()=>{ ripple.style.left=ax+'px'; ripple.style.top=ay+'px'; ripple.classList.remove('go'); void ripple.offsetWidth; ripple.classList.add('go'); },1000);
-}
-function cueFor(i,t){ const a=STEPS[i].sents; let c=0; for(let k=0;k<a.length;k++){ if(t>=a[k].at-0.02) c=k; } return c; }
-function applyCue(c){
-  cueIdx=c; const st=STEPS[idx];
-  document.querySelectorAll('#capText span').forEach((e,k)=>e.classList.toggle('cur',k===c));
-  layout(st,st.sents[c]);
-}
-function showStep(i,c){
-  const st=STEPS[i]; idx=i;
-  $('capStep').textContent='Step '+(i+1)+' of '+STEPS.length+' · '+st.title;
-  $('capText').innerHTML=st.sents.map(s=>'<span>'+s.s+'</span>').join(' ');
-  document.querySelectorAll('#chap button').forEach((b,k)=>{ b.classList.toggle('cur',k===i); b.classList.toggle('done',k<i); });
-  applyCue(c||0);
-}
-new ResizeObserver(()=>{ box.classList.add('noanim'); layout(STEPS[idx],STEPS[idx].sents[cueIdx]); setTimeout(()=>box.classList.remove('noanim'),60); }).observe(box);
-
-/* audio and clock */
-const cache={};
-function getAudio(i){ if(i<0||i>=STEPS.length) return null; if(!cache[i]){ const a=new Audio(STEPS[i].audio); a.preload='auto'; cache[i]=a; } return cache[i]; }
-function curT(){ if(!muted&&!vOnly&&cur) return cur.currentTime||0; return playing? vbase+(performance.now()-vt0)/1000*speed : vbase; }
-function stopAudio(){ clearTimeout(timer); if(cur){ cur.onended=null; cur.onerror=null; cur.pause(); cur=null; } }
-function done(my){
-  if(my!==tok||!playing||endedFlag) return; endedFlag=true;
-  timer=setTimeout(()=>{
-    if(my!==tok||!playing) return;
-    if(idx<STEPS.length-1) startStep(idx+1,0); else { playing=false; ui(); veilShow(true); }
-  },GAP*1000/speed);
-}
-function startStep(i,at){
-  stopAudio(); const my=++tok; endedFlag=false; at=at||0; vOnly=false; vbase=at; vt0=performance.now();
-  showStep(i,cueFor(i,at));
-  if(muted) return;
-  const a=getAudio(i); cur=a;
-  a.onended=()=>done(my);
-  a.onerror=()=>{ if(my===tok){ vOnly=true; vbase=at; vt0=performance.now(); } };
-  try{ a.currentTime=at; }catch(e){}
-  a.playbackRate=speed;
-  const p=a.play(); if(p&&p.catch) p.catch(()=>{ if(my===tok){ vOnly=true; vbase=at; vt0=performance.now(); } });
-  getAudio(i+1);
-}
-function pause(){ vbase=curT(); playing=false; tok++; clearTimeout(timer); if(cur) cur.pause(); ui(); }
-function resume(){
-  playing=true; ui();
-  const t=curT();
-  if(!muted && !vOnly && cur && !cur.ended && t>0.05 && t<STEPS[idx].dur-0.05){
-    const my=++tok; endedFlag=false; cur.onended=()=>done(my); cur.play().catch(()=>startStep(idx,t));
-  } else { startStep(idx, t>=STEPS[idx].dur-0.05?0:t); }
-}
-function go(i,auto){
-  stopAudio(); tok++; endedFlag=false; idx=Math.max(0,Math.min(STEPS.length-1,i)); veil.hidden=true; started=true; vbase=0;
-  if(auto){ playing=true; ui(); startStep(idx,0); } else { playing=false; ui(); showStep(idx,0); }
-}
+function showSeg(i){const g=S[i];$('capStep').textContent=g.stitle;$('capText').textContent=g.s;$('lbl').textContent='Step '+(g.step+1)+' of '+STEPS.length;
+ document.querySelectorAll('#chap button').forEach((b,k)=>{b.classList.toggle('cur',k===g.step);b.classList.toggle('done',k<g.step)});layout(g);}
+new ResizeObserver(()=>{box.classList.add('noanim');layout(S[idx]);setTimeout(()=>box.classList.remove('noanim'),60)}).observe(box);
+const cache={};function getAudio(i){if(i<0||i>=S.length)return null;if(!cache[i]){const a=new Audio(S[i].audio);a.preload='auto';cache[i]=a}return cache[i]}
+const est=g=>Math.max(1800,(g.s.split(/\s+/).length*400+500)/speed);
+function stopAudio(){clearTimeout(timer);if(cur){cur.onended=null;cur.onerror=null;cur.pause();cur=null}}
+function done(my){if(my!==tok||!playing)return;timer=setTimeout(()=>{if(my!==tok||!playing)return;if(idx<S.length-1)startSeg(idx+1);else{playing=false;ui();veilShow(true)}},450/speed)}
+function startSeg(i){stopAudio();const my=++tok;idx=i;showSeg(i);if(muted){timer=setTimeout(()=>done(my),est(S[i]));return}
+ const a=getAudio(i);cur=a;const fb=()=>{if(my===tok&&playing){clearTimeout(timer);timer=setTimeout(()=>done(my),est(S[i]))}};
+ try{a.currentTime=0}catch(e){}a.playbackRate=speed;a.onended=()=>done(my);a.onerror=fb;const p=a.play();if(p&&p.catch)p.catch(fb);getAudio(i+1)}
+function pause(){playing=false;tok++;clearTimeout(timer);if(cur)cur.pause();ui()}
+function resume(){playing=true;ui();if(cur&&!muted&&!cur.ended&&cur.currentTime>.05&&cur.currentTime<(cur.duration||0)-.05){const my=++tok;cur.onended=()=>done(my);cur.play().catch(()=>startSeg(idx))}else startSeg(idx)}
+function go(i,auto){stopAudio();tok++;idx=Math.max(0,Math.min(S.length-1,i));veil.hidden=true;started=true;if(auto){playing=true;ui();startSeg(idx)}else{playing=false;ui();showSeg(idx)}}
 function fmtT(x){x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
-function veilShow(end){
-  $('veilH').textContent=end?'That is the end of this video':'Your Agent Dashboard';
-  $('veilP').textContent=end?('Total running time: '+fmtT(tot)+'. You can replay any part.'):'Learn your Agent Dashboard. Sample data only.';
-  $('veilGo').textContent=end?'Watch again':'Start'; $('veilS').hidden=!!end; veil.hidden=false;
-}
-function ui(){ $('bPlay').innerHTML=playing?'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>':'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>'; $('bPlay').setAttribute('aria-label',playing?'Pause':'Play'); $('bPlay').title=playing?'Pause':'Play'; }
+function veilShow(end){$('veilH').textContent=end?'That is the end of this video':'Agent Dashboard';$('veilP').textContent=end?('Total running time: '+fmtT(window.TOTAL||0)+'. You can replay any part.'):"What is on your dashboard, and how to use it. About 4:30 long.";$('veilGo').textContent=end?'Watch again':'Start';$('veilS').hidden=!!end;veil.hidden=false}
+const PL='<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',PA='<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>';
+function ui(){$('bPlay').innerHTML=playing?PA:PL;$('bPlay').setAttribute('aria-label',playing?'Pause':'Play')}ui();
 $('veilGo').onclick=()=>go(0,true);
-/* click the picture to play or pause */
-(function(){
-  var bx=$('box'); bx.classList.add('vplay');
-  var fl=document.createElement('div'); fl.className='pflash'; bx.appendChild(fl);
-  var PL='<svg viewBox="0 0 24 24" width="34" height="34" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg>', PA='<svg viewBox="0 0 24 24" width="34" height="34" fill="#fff"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>';
-  bx.addEventListener('click',function(e){
-    if(!started||!veil.hidden) return;
-    if(e.target.closest&&e.target.closest('button,select,a,.gbar')) return;
-    if(playing){ pause(); fl.innerHTML=PA; } else { resume(); fl.innerHTML=PL; }
-    fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
-  });
-})();
-$('bPlay').onclick=()=>{ if(!started){ go(0,true); return; } if(playing) pause(); else resume(); };
-$('bNext').onclick=()=>go(Math.min(idx+1,STEPS.length-1),playing);
-$('bBack').onclick=()=>go(Math.max(idx-(curT()>2?0:1),0),playing);
+(function(){box.classList.add('vplay');const fl=document.createElement('div');fl.className='pflash';box.appendChild(fl);
+ box.addEventListener('click',e=>{if(!started||!veil.hidden)return;if(e.target.closest&&e.target.closest('button,select,a,.gbar'))return;if(playing){pause();fl.innerHTML=PA.replace('currentColor','#fff')}else{resume();fl.innerHTML=PL.replace('currentColor','#fff')}fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on')})})();
+$('bPlay').onclick=()=>{if(!started){go(0,true);return}if(playing)pause();else resume()};
+$('bNext').onclick=()=>{const s=S[idx].step;go(s+1<STEPS.length?STEP_START[s+1]:idx,playing)};
+$('bBack').onclick=()=>{const s=S[idx].step;go(idx>STEP_START[s]?STEP_START[s]:STEP_START[Math.max(0,s-1)],playing)};
 $('bRestart').onclick=()=>go(0,true);
-const ICON_ON='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 9v6h4l5 4V5L8 9z"/></svg>';
-const ICON_OFF='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-$('bMute').onclick=()=>{ const t=curT(); muted=!muted; $('bMute').innerHTML=muted?ICON_OFF:ICON_ON; $('bMute').title=muted?'Voice off (captions only)':'Voice on'; $('bMute').setAttribute('aria-pressed',muted);
-  if(playing) startStep(idx,t); else { stopAudio(); vbase=t; } };
-$('selSpeed').onchange=e=>{ speed=parseFloat(e.target.value); if(playing){ vbase=curT(); vt0=performance.now(); } if(cur) cur.playbackRate=speed; };
-document.addEventListener('keydown',e=>{
-  if(/SELECT|INPUT|BUTTON/.test(e.target.tagName)&&e.code==='Space') return;
-  if(e.code==='Space'){ e.preventDefault(); $('bPlay').click(); }
-  else if(e.code==='ArrowRight') $('bNext').click();
-  else if(e.code==='ArrowLeft') $('bBack').click();
-});
-STEPS.forEach((st,i)=>{ const li=document.createElement('li'),b=document.createElement('button');
-  b.innerHTML='<span>'+(i+1)+'</span>'+st.title; b.onclick=()=>go(i,true); li.appendChild(b); $('chap').appendChild(li); });
-
-/* one loop: switches the highlight with the voice, ends muted steps, moves the bar */
-setInterval(()=>{
-  if(!started) return;
-  const t=curT();
-  const c=cueFor(idx,t); if(c!==cueIdx) applyCue(c);
-  if(playing && (muted||vOnly) && t>=STEPS[idx].dur-0.02) done(tok);
-  if(!gdown){ const tt=Math.min(tot,(offs[idx]||0)+Math.min(t,STEPS[idx].dur)); $('bar').style.width=Math.min(100,tt/tot*100)+'%'; }
-  { const e=Math.min(tot,(offs[idx]||0)+Math.min(t,STEPS[idx].dur)); $('tm').textContent=fmtT(e); $('tt').textContent=fmtT(tot); }
-},100);
-
-/* one continuous seek bar for the whole video */
-const gb=$('gbar'); let gdown=false;
-function fracOf(ev){ const r=gb.getBoundingClientRect(); return Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)); }
-function apply(f){
-  if(!started) return;
-  const t=f*tot; let i=0; while(i<STEPS.length-1&&t>=offs[i+1]) i++;
-  const within=Math.max(0,Math.min(t-offs[i],STEPS[i].dur-0.1));
-  if(playing){ startStep(i,within); } else { stopAudio(); vbase=within; showStep(i,cueFor(i,within)); const a=getAudio(i); if(a&&!muted){ cur=a; try{a.currentTime=within;}catch(e){} } }
-}
-gb.addEventListener('pointerdown',e=>{ if(!started) return; gdown=true; try{gb.setPointerCapture(e.pointerId);}catch(_){} $('bar').style.width=(fracOf(e)*100)+'%'; });
-gb.addEventListener('pointermove',e=>{ if(!gdown) return; $('bar').style.width=(fracOf(e)*100)+'%'; });
-gb.addEventListener('pointerup',e=>{ if(!gdown) return; gdown=false; apply(fracOf(e)); });
-gb.addEventListener('pointercancel',()=>{ gdown=false; });
-
-/* KOS bridge: report progress to the parent page and resume from a saved time */
-(function(){
-  var ID=(location.pathname.replace(/\/+$/,'').split('/').pop()||'video'), resume=null, lastSent=-1;
-  window.addEventListener('message',function(e){ var d=e.data; if(d&&d.kosSeek>0) resume=d.kosSeek; });
-  function nowT(){ return Math.min(tot,(offs[idx]||0)+Math.min(curT(),STEPS[idx].dur)); }
-  setInterval(function(){ if(resume!=null&&started){ var f=Math.min(0.995,resume/tot); resume=null; apply(f); } },300);
-  setInterval(function(){ if(!window.parent||window.parent===window) return;
-    if(!started){ try{ window.parent.postMessage({kosVt:1,id:ID,h:document.documentElement.scrollHeight},'*'); }catch(_){} return; }
-    var t=nowT(); if(Math.abs(t-lastSent)<0.5) return; lastSent=t;
-    try{ window.parent.postMessage({kosVt:1,id:ID,t:Math.round(t*10)/10,tot:Math.round(tot*10)/10,ended:t>=tot-1.6,h:document.documentElement.scrollHeight},'*'); }catch(_){} },2000);
-  try{ window.parent.postMessage({kosVt:1,id:ID,ready:1,tot:Math.round(tot*10)/10,h:document.documentElement.scrollHeight},'*'); }catch(_){}
+$('bMute').onclick=()=>{muted=!muted;$('bMute').title=muted?'Voice off (captions only)':'Voice on';$('bMute').setAttribute('aria-pressed',muted);$('bMute').style.opacity=muted?.5:1;if(playing)startSeg(idx);else stopAudio()};
+$('selSpeed').onchange=e=>{speed=parseFloat(e.target.value);if(cur)cur.playbackRate=speed};
+document.addEventListener('keydown',e=>{if(/SELECT|INPUT|BUTTON/.test(e.target.tagName)&&e.code==='Space')return;if(e.code==='Space'){e.preventDefault();$('bPlay').click()}else if(e.code==='ArrowRight')$('bNext').click();else if(e.code==='ArrowLeft')$('bBack').click()});
+STEPS.forEach((st,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.innerHTML='<span>'+(i+1)+'</span>'+st.title;b.onclick=()=>go(STEP_START[i],true);li.appendChild(b);$('chap').appendChild(li)});
+/* one continuous seek bar across the whole video */
+(function(){const GAP=.45,offs=[];let tot=0;DUR.forEach(d=>{offs.push(tot);tot+=d+GAP});
+ const gb=$('gbar');let down=false;
+ const fracOf=ev=>{const r=gb.getBoundingClientRect();return Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))};
+ function apply(f){if(!started)return;const t=f*tot;let i=0;while(i<DUR.length-1&&t>=offs[i+1])i++;const within=Math.max(0,Math.min(t-offs[i],DUR[i]-.1));
+  if(i!==idx){if(playing)startSeg(i);else go(i,false)}const a=getAudio(i);if(!a)return;if(!cur&&!muted)cur=a;try{a.currentTime=within}catch(e){}
+  if(playing&&!muted){const my=++tok;clearTimeout(timer);a.playbackRate=speed;a.onended=()=>done(my);const p=a.play();if(p&&p.catch)p.catch(()=>{})}}
+ gb.addEventListener('pointerdown',e=>{if(!started)return;down=true;try{gb.setPointerCapture(e.pointerId)}catch(_){}$('bar').style.width=fracOf(e)*100+'%'});
+ gb.addEventListener('pointermove',e=>{if(down)$('bar').style.width=fracOf(e)*100+'%'});
+ gb.addEventListener('pointerup',e=>{if(!down)return;down=false;apply(fracOf(e))});gb.addEventListener('pointercancel',()=>{down=false});
+ const nowT=()=>{const a=cur;return(offs[idx]||0)+(a&&isFinite(a.currentTime)?Math.min(a.currentTime,DUR[idx]||0):0)};
+ setInterval(()=>{if(down)return;$('bar').style.width=Math.min(100,nowT()/tot*100)+'%';window.TOTAL=tot;$('tm').textContent=fmtT(nowT());$('tt').textContent=fmtT(tot)},100);
+ /* KOS bridge */
+ const ID=(location.pathname.replace(/\/+$/,'').split('/').pop()||'video');let resumeT=null,lastSent=-1;
+ window.addEventListener('message',e=>{const d=e.data;if(d&&d.kosSeek>0)resumeT=d.kosSeek});
+ setInterval(()=>{if(resumeT!=null&&started&&!muted){const f=Math.min(.995,resumeT/tot);resumeT=null;apply(f)}},300);
+ setInterval(()=>{if(!window.parent||window.parent===window)return;if(!started){try{window.parent.postMessage({kosVt:1,id:ID,h:document.documentElement.scrollHeight},'*')}catch(_){}return}
+  const t=nowT();if(Math.abs(t-lastSent)<.5)return;lastSent=t;try{window.parent.postMessage({kosVt:1,id:ID,t:Math.round(t*10)/10,tot:Math.round(tot*10)/10,ended:t>=tot-1.6,h:document.documentElement.scrollHeight},'*')}catch(_){}},2000);
+ try{window.parent.postMessage({kosVt:1,id:ID,ready:1,tot:Math.round(tot*10)/10,h:document.documentElement.scrollHeight},'*')}catch(_){}
 })();
-box.classList.add('noanim'); showStep(0,0); setTimeout(()=>box.classList.remove('noanim'),80);
-</script>
-</body></html>
+box.classList.add('noanim');showSeg(0);setTimeout(()=>box.classList.remove('noanim'),80);
+</script></body></html>
