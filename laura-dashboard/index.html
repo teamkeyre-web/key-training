@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team KEY Training Video</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  html,body{margin:0;height:100%;background:#f6f8f8;font-family:Inter,"Segoe UI",Arial,sans-serif;color:#343433}
+  .login{max-width:400px;margin:0 auto;padding:56px 24px;text-align:center}
+  .login img{width:200px;max-width:70%}
+  .login h1{font-size:23px;margin:22px 0 6px;color:#17716f}
+  .login p{font-size:17px;line-height:1.45;margin:10px 0}
+  .login .lerr{color:#b03024;font-weight:600}
+  #gbtn{display:inline-block;margin-top:14px;min-height:44px}
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<!-- No video and no data in this page. The server sends the video only after a Google sign-in by a person on the Team KEY list. -->
+<div class="login">
+  <img src="https://teamkeyre-web.github.io/key-request/logo-line.png" alt="KEY Real Estate">
+  <h1 id="ttl">Training Video</h1>
+  <p id="msg" role="status">Please sign in with the email that this link was sent to.</p>
+  <div id="gbtn"></div>
+  <p class="lerr" id="err" role="alert"></p>
+</div>
+<script>
+(function () {
+  'use strict';
+  var GATE = 'https://script.google.com/macros/s/AKfycbwjlSE_Fab9Zib3zg6kLIS-RWljIVqQtFMywDRQ-_3yqrsdGrNLPQIbDcf6gLL9gvDo/exec';
+  var CLIENT_ID = '276571038346-os8bau66qttd72ta5thd9i3lkgukpljl.apps.googleusercontent.com';
+  var NAMES = { 'agent-dashboard': 'Agent Dashboard', 'phone-app': 'KEY Phone App', 'sale-lease': 'How the Sale / Lease Form Works', 'isa-hub': 'ISA Hub', 'laura-dashboard': 'Your Dashboard' };
+  var VIDEO = location.pathname.replace(/\/(index\.html)?$/, '').split('/').pop();
+  function $(id) { return document.getElementById(id); }
+  $('ttl').textContent = NAMES[VIDEO] || 'Training Video';
+  function show(msg, err) { $('msg').textContent = msg || ''; $('err').textContent = err || ''; $('gbtn').style.display = err ? '' : $('gbtn').style.display; }
+  function start(token) {
+    show('Opening the video. This can take up to half a minute.', ''); $('gbtn').style.display = 'none';
+    fetch(GATE, { method: 'POST', body: JSON.stringify({ action: 'videoGate', video: VIDEO, idToken: token }), credentials: 'omit', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok || !j.html) {
+        if (j && j.error && j.error.code === 'FORBIDDEN') google.accounts.id.disableAutoSelect();
+        return show('', (j && j.error && j.error.message) || 'The video could not be opened. Please try again.');
+      }
+      /* the phone app video asks for a name: fill in the one who signed in */
+      try { if (VIDEO === 'phone-app' && !localStorage.getItem('kpaWho')) localStorage.setItem('kpaWho', j.name); } catch (e) {}
+      document.open(); document.write(j.html); document.close();
+    }).catch(function () { show('', 'There is no connection, or the server is slow. Please try again.'); });
+  }
+  var tries = 0;
+  (function init() {
+    if (!window.google || !google.accounts) { if (++tries === 40) show('', 'The Google sign-in did not load. Please refresh this page.'); if (tries < 200) setTimeout(init, 300); return; }
+    google.accounts.id.initialize({ client_id: CLIENT_ID, callback: function (r) { start(r.credential); }, auto_select: true });
+    google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', width: 280 });
+    google.accounts.id.prompt();
+  })();
+})();
+</script>
+</body>
+</html>
